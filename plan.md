@@ -501,6 +501,13 @@ mưa: `--weather=rain` / `?weather=rain`); 32/32 loài có sprite; cửa hàng t
 ### Phase 5 — Hoàn thiện (≈ 1 tuần)
 - Âm thanh nền (róc rách, bọt, tiếng mưa cho chum) có nút tắt, chụp ảnh, giảm chuyển động, responsive mobile (chạm = click, pinch-pan), tối ưu kích thước build (gzip/brotli), loading screen pastel.
 
+**Trạng thái (2026-12-16): ✅ xong.**
+- Âm thanh: 3 vòng lặp tổng hợp bằng `tools/sfx-synth` (Node, có chunk `smpl` để Godot lặp liền mạch) → `game/assets/audio/*.wav`; `AmbientAudio` chọn theo bể (lọc/dòng chảy/thác → nước, lọc/CO2 → bọt, mưa → mưa).
+- Menu **Tùy chọn** (dưới "Sắp xếp"): Âm thanh (M), Giảm chuyển động, Chụp ảnh bể (P). Lưu ở `user://prefs.cfg` (autoload `Prefs`); giảm chuyển động mặc định theo `prefers-reduced-motion` / `?reduced` / `--reduced-motion` → cây đứng yên, tắt caustics, hạt/sóng chậm ×0.25.
+- Chụp ảnh: ẩn HUD, PNG 1280×720 (nearest) — web tải xuống, desktop lưu `user://photos`.
+- Zoom 1–3×: con lăn, pinch trackpad, chụm 2 ngón; kéo để pan cả ngang lẫn dọc khi đã zoom. Chạm = click nhờ emulate mouse của Godot.
+- Loading pastel bằng `html/head_include` (khung kem, thanh tiến độ cam). `npm run build` tự nén `dist/aquarium` → wasm 37,7 MB còn 7,6 MB (br) / 9,7 MB (gz); host cần bật phục vụ file `.br/.gz` có sẵn.
+
 ---
 
 ## 12. Danh sách task dự kiến

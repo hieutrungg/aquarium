@@ -64,7 +64,9 @@ func configure(layer_role: String, rect: Rect2, data: Dictionary, substrate: Cal
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	# Looked up by path: tests preload this script before autoloads are registered.
+	var prefs := get_node_or_null("/root/Prefs")
+	_time += delta * (prefs.motion_scale() if prefs != null else 1.0)
 	queue_redraw()
 
 

@@ -28,6 +28,14 @@ var _prop_grab := Vector2.ZERO
 var _toolbar: HBoxContainer
 var _edit_hint: Label
 var _warnings: Label
+## Free zoom (wheel / pinch / trackpad) and vertical pan while zoomed; follow mode keeps its own zoom.
+var _zoom := 1.0
+var _camera_y := 180.0
+var _touches: Dictionary = {}
+var _pinch_distance := 0.0
+var audio: Node
+var _options: MenuButton
+var _toast: Label
 
 func _ready() -> void:
 	# Perf overlay in the console: desktop `-- --perf`, web `index.html?perf`.
@@ -45,6 +53,9 @@ func _ready() -> void:
 	_setup_layout_hud()
 	var shop := preload("res://scripts/ui/ShopPanel.gd").new()
 	$HUD.add_child(shop)
+	audio = preload("res://scripts/fx/AmbientAudio.gd").new()
+	add_child(audio)
+	_setup_options()
 
 func set_feeding(enabled: bool) -> void:
 	feeding = enabled and not editing
@@ -66,6 +77,7 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 	if editing:
 		_end_edit()
 	var tank: Dictionary = dto.get("tank", {})
+	audio.play(audio.loops_for(tank, tank_view.style, tank_view.weather))
 	status.text = "%s · %s · %d cá" % [tank.get("name", "Bể cá"), tank.get("style", "nature"), tank_view.fish_count]
 	# Living-tank hints so the visual changes have a cause the user can read.
 	for hint: Array in [[tank_view.turbidity > 0.3, "nước đục"], [tank_view.algae > 0.3, "rêu bám kính"], [world.hungry, "cá đói"]]:
@@ -89,8 +101,11 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 	hovered = null
 	info.hide()
 	set_feeding(false)
-	camera.position = Vector2(_camera_x, 180)
-	camera.zoom = Vector2.ONE
+	if not patch:
+		_zoom = 1.0
+		_camera_y = 180.0
+	camera.position = Vector2(_camera_x, _camera_y)
+	camera.zoom = Vector2.ONE * _zoom
 	if patch:
 		set_feeding(was_feeding)
 		for fish in world.fishes:
@@ -122,10 +137,13 @@ func _process(delta: float) -> void:
 		_camera_x = clampf(followed.position.x, 320.0 - _pan_range - zoom_margin, 320.0 + _pan_range + zoom_margin)
 	else:
 		var direction := float(Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_LEFT))
-		_camera_x = clampf(_camera_x + direction * 180.0 * delta, 320.0 - _pan_range, 320.0 + _pan_range)
+		camera.zoom = Vector2.ONE * _zoom
+		var margin := 320.0 - 320.0 / _zoom
+		_camera_x = clampf(_camera_x + direction * 180.0 * delta, 320.0 - _pan_range - margin, 320.0 + _pan_range + margin)
+		_camera_y = clampf(_camera_y, 180.0 / _zoom, 360.0 - 180.0 / _zoom)
 	camera.position.x = roundf(_camera_x)
 	# With no horizontal pan room, modest zoom makes follow observable in a 60cm tank.
-	var follow_y := 180.0
+	var follow_y := _camera_y
 	if is_instance_valid(followed):
 		follow_y = clampf(followed.position.y, 150, 210)
 	camera.position.y = roundf(follow_y)
@@ -188,8 +206,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if editing:
 		_layout_input(event)
 		return
+	if _zoom_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F:
+		if event.keycode == KEY_P:
+			take_photo()
+		elif event.keycode == KEY_M:
+			Prefs.set_muted(not Prefs.muted)
+		elif event.keycode == KEY_F:
 			set_feeding(not feeding)
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE:
@@ -209,10 +234,143 @@ func _unhandled_input(event: InputEvent) -> void:
 				click_water(_press_point)
 	elif event is InputEventMouseMotion and _dragging:
 		_drag_distance += event.relative.length()
-		if _pan_range > 0 and _drag_distance >= 4:
+		if (_pan_range > 0 or _zoom > 1.0) and _drag_distance >= 4:
 			followed = null
-			camera.zoom = Vector2.ONE
-			_camera_x = clampf(_camera_x - event.relative.x, 320.0 - _pan_range, 320.0 + _pan_range)
+			# Clamped in _process with the zoom margins.
+			_camera_x -= event.relative.x / _zoom
+			_camera_y -= event.relative.y / _zoom
+
+
+## Wheel, trackpad pinch and two-finger touch pinch; returns true when the event was a zoom.
+func _zoom_input(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+		_pinch_distance = 0.0
+		if _touches.size() >= 2:
+			_dragging = false
+		return false
+	if event is InputEventScreenDrag:
+		_touches[event.index] = event.position
+		if _touches.size() != 2:
+			return false
+		var points: Array = _touches.values()
+		var distance: float = points[0].distance_to(points[1])
+		if _pinch_distance > 0:
+			set_zoom(_zoom * distance / _pinch_distance)
+		_pinch_distance = distance
+		_dragging = false
+		return true
+	if event is InputEventMagnifyGesture:
+		set_zoom(_zoom * event.factor)
+		return true
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		set_zoom(_zoom * (1.15 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15))
+		return true
+	return false
+
+
+func set_zoom(value: float) -> void:
+	followed = null
+	_zoom = clampf(value, 1.0, 3.0)
+
+
+## Options menu under "Sắp xếp": sound, reduced motion, photo.
+func _setup_options() -> void:
+	_options = MenuButton.new()
+	_options.name = "Options"
+	_options.text = "Tùy chọn"
+	_options.theme = preload("res://ui/cozy_theme.tres")
+	_options.flat = false
+	_options.position = Vector2(446, 40)
+	_options.size = Vector2(88, 24)
+	$HUD.add_child(_options)
+	var menu := _options.get_popup()
+	# PopupMenu is its own window and does not inherit the HUD theme: cream panel, ink text.
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("F9F5E9")
+	panel.border_color = Color("35574F")
+	panel.set_border_width_all(2)
+	panel.set_corner_radius_all(6)
+	panel.set_content_margin_all(4)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color("F2B77E")
+	hover.set_corner_radius_all(4)
+	menu.add_theme_stylebox_override("panel", panel)
+	menu.add_theme_stylebox_override("hover", hover)
+	for key in ["font_color", "font_hover_color", "font_separator_color"]:
+		menu.add_theme_color_override(key, Color("35574F"))
+	menu.add_theme_font_size_override("font_size", 12)
+	menu.add_theme_icon_override("checked", _check_icon(true))
+	menu.add_theme_icon_override("unchecked", _check_icon(false))
+	menu.add_check_item("Âm thanh (M)", 0)
+	menu.add_check_item("Giảm chuyển động", 1)
+	menu.add_separator()
+	menu.add_item("Chụp ảnh bể (P)", 2)
+	menu.id_pressed.connect(_on_option)
+	Prefs.changed.connect(_sync_options)
+	_sync_options()
+	_toast = Label.new()
+	_toast.name = "Toast"
+	_toast.theme = _options.theme
+	_toast.add_theme_stylebox_override("normal", _options.theme.get_stylebox("normal", "Button"))
+	_toast.position = Vector2(12, 330)
+	_toast.visible = false
+	$HUD.add_child(_toast)
+
+
+## 10px ink checkbox; the default icons are white and vanish on the cream panel.
+func _check_icon(checked: bool) -> ImageTexture:
+	var image := Image.create(10, 10, false, Image.FORMAT_RGBA8)
+	for y in range(10):
+		for x in range(10):
+			var edge := x == 0 or y == 0 or x == 9 or y == 9
+			var inner := checked and x >= 3 and x <= 6 and y >= 3 and y <= 6
+			if edge or inner:
+				image.set_pixel(x, y, Color("35574F"))
+	return ImageTexture.create_from_image(image)
+
+
+func _on_option(id: int) -> void:
+	if id == 0:
+		Prefs.set_muted(not Prefs.muted)
+	elif id == 1:
+		Prefs.set_reduced_motion(not Prefs.reduced_motion)
+	elif id == 2:
+		take_photo()
+
+
+func _sync_options() -> void:
+	var menu := _options.get_popup()
+	menu.set_item_checked(menu.get_item_index(0), not Prefs.muted)
+	menu.set_item_checked(menu.get_item_index(1), Prefs.reduced_motion)
+
+
+func show_toast(text: String) -> void:
+	_toast.text = text
+	_toast.visible = true
+	get_tree().create_timer(2.5).timeout.connect(func() -> void: _toast.visible = false)
+
+
+## Photo of the tank without the HUD, 2x nearest-neighbour; web downloads it, desktop saves to user://photos.
+func take_photo() -> String:
+	$HUD.visible = false
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	$HUD.visible = true
+	image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	var file_name := "aquarium_%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
+	var path := "user://photos/" + file_name
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(image.save_png_to_buffer(), file_name, "image/png")
+		path = file_name
+	else:
+		DirAccess.make_dir_recursive_absolute("user://photos")
+		image.save_png(path)
+	show_toast("Đã lưu ảnh " + file_name)
+	return path
 
 
 func _setup_layout_hud() -> void:

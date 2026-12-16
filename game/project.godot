@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 Bridge="*res://scripts/autoload/Bridge.gd"
 SceneState="*res://scripts/autoload/SceneState.gd"
+Prefs="*res://scripts/autoload/Prefs.gd"
 
 [display]
 window/size/viewport_width=640

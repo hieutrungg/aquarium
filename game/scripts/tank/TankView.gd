@@ -31,13 +31,14 @@ var _float_time := 0.0
 var turbidity := 0.0
 var algae := 0.0
 var daylight := 1.0
+var weather := ""
 var _night: Polygon2D
 var _rays: Polygon2D
 var _light_timer := 0.0
 
 
 func _process(delta: float) -> void:
-	_float_time += delta
+	_float_time += delta * Prefs.motion_scale()
 	_light_timer -= delta
 	if _light_timer <= 0 and is_instance_valid(_night):
 		_light_timer = 1.0
@@ -53,6 +54,23 @@ func _process(delta: float) -> void:
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	Bridge.scene_loaded.connect(_on_scene_loaded)
+	Prefs.changed.connect(apply_motion)
+
+
+## Reduced motion: plants stand still and the moving caustic pattern is hidden.
+func apply_motion() -> void:
+	for i in range(mini(layout.size(), prop_sprites.size())):
+		prop_sprites[i].material.set_shader_parameter("strength", _sway_strength(layout[i]))
+	for path in ["WaterBack/WaterCaustics", "Substrate/SubstrateCaustics"]:
+		var node := get_node_or_null(path)
+		if node != null:
+			node.visible = not Prefs.reduced_motion
+
+
+func _sway_strength(prop: Dictionary) -> float:
+	if prop.kind != "plants" or Prefs.reduced_motion:
+		return 0.0
+	return clampf(float(Plants.profile(prop.key).sway) * float(style.sway) / 2.0, 0, 2)
 
 
 func get_water_rect() -> Rect2:
@@ -118,9 +136,10 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 		# Outdoor containers sit lower; leave room for the rim and the balcony above.
 		water_rect = tank_rect.grow_individual(-26, -20, -26, -12)
 	var waterfall := Vector2(roundf(tank_rect.position.x + tank_rect.size.x * 0.68), tank_rect.position.y + 30) if shape == "paludarium" else Vector2(-1, -1)
+	weather = _weather(tank)
 	turbidity = maxf(clampf(float(style.get("turbidity", 0)), 0, 1), Health.turbidity(dto))
 	algae = Health.algae(dto)
-	var extra := {"murk": turbidity, "algae": algae, "tank": tank_rect, "shape": shape, "outdoor": bool(style.get("outdoor", false)), "weather": _weather(tank), "waterfall": waterfall}
+	var extra := {"murk": turbidity, "algae": algae, "tank": tank_rect, "shape": shape, "outdoor": bool(style.get("outdoor", false)), "weather": weather, "waterfall": waterfall}
 	var seed_value := str(tank.get("id", "nature")).hash()
 	for layer_name: String in LAYERS:
 		var layer: Node2D
@@ -179,6 +198,7 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 	_night.material = multiply
 	_layers.Glass.add_child(_night)
 	apply_daylight(Health.daylight(light_schedule(), Health.hour_now()))
+	apply_motion()
 	tank_built.emit()
 
 
@@ -199,7 +219,7 @@ func _spawn_prop(prop: Dictionary) -> void:
 	sprite.scale.x = -1 if prop.flip else 1
 	var sway := ShaderMaterial.new()
 	sway.shader = SWAY
-	sway.set_shader_parameter("strength", clampf(float(Plants.profile(prop.key).sway) * float(style.sway) / 2.0, 0, 2) if prop.kind == "plants" else 0.0)
+	sway.set_shader_parameter("strength", _sway_strength(prop))
 	sway.set_shader_parameter("current", float(style.current) * sprite.scale.x if prop.kind == "plants" else 0.0)
 	sway.set_shader_parameter("floating", prop.get("band", "") == "floating")
 	sway.set_shader_parameter("phase", float(prop.phase))
