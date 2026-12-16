@@ -34,7 +34,7 @@ test('fallback order and defaults with missing library references', () => {
   assert.deepEqual(dto.hardscape.map((item) => item.spriteKey), ['seiryu_m', 'driftwood_branch', 'seiryu_s', 'seiryu_l']);
   assert.equal(dto.plants[0].plantKey, 'moss');
   assert.equal(dto.water, null);
-  assert.deepEqual(dto.care, { overdue: [], daysSinceWaterChange: null, lastFed: null });
+  assert.deepEqual(dto.care, { overdue: [], daysSinceWaterChange: null, lastWaterChange: null, lastFed: null });
   assert.deepEqual(dto.tank.lightSchedule, { on: '08:00', off: '18:00' });
   assert.deepEqual(dto.scene, { props: [], camera: { x: 0 } });
 });
@@ -76,7 +76,7 @@ test('selects latest water and care dates, excludes done and not-yet-due tasks',
     { type: 'cleaning', nextDue: now }, { type: 'other', nextDue: 'bad' },
   ] });
   assert.deepEqual(dto.water, { temp: 25.5, ph: 6.8, nitrate: 15, measuredAt: '2026-11-17T00:00:00.000Z' });
-  assert.deepEqual(dto.care, { overdue: ['water_change'], daysSinceWaterChange: 9, lastFed: '2026-11-17T07:30:00.000Z' });
+  assert.deepEqual(dto.care, { overdue: ['water_change'], daysSinceWaterChange: 9, lastWaterChange: '2026-11-09T08:00:00.000Z', lastFed: '2026-11-17T07:30:00.000Z' });
 });
 
 test('all warning codes use resolved species metadata and Vietnamese messages', () => {

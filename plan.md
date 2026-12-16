@@ -491,6 +491,13 @@ mưa: `--weather=rain` / `?weather=rain`); 32/32 loài có sprite; cửa hàng t
 
 **Nghiệm thu:** chỉnh WaterLog nitrate 5 → 60 thấy nước đục dần; đánh dấu thay nước → nước trong trở lại.
 
+**Trạng thái (2026-12-16): ✅ xong.** Luật nằm gọn trong `game/scripts/tank/TankHealth.gd` (hàm thuần, test `tests/LivingTank.gd`):
+- Đục: nitrate ≤ 20 trong → 80 đục hẳn; thay nước *sau* lần đo (`care.lastWaterChange`, mới thêm vào DTO) coi như nitrate còn 40%; quá 10 ngày không thay nước tự đục tới 0.6. Đục → `water_tint` + thêm hạt lơ lửng ám xanh.
+- Rêu kính: sau 7 ngày không thay nước tăng dần, quá hạn `water_change`/`cleaning` tối thiểu 0.35; vết rêu nướng sẵn 1 texture, caustics yếu đi.
+- Ngày/đêm: theo `lightSchedule` (dimmer 30 phút), bể ngoài trời theo mặt trời 06:00–18:30; đêm = lớp nhân màu xanh trăng, tia sáng tắt; cá ngày bơi chậm ×0.6.
+- Nhiệt độ ngoài khoảng của loài → cá đó bơi ×0.55. Không cho ăn > 24h → cá tụ dưới con trỏ sát mặt nước; cho ăn trong game hết đói.
+- HUD ghi nguyên nhân: "nước đục · rêu bám kính · cá đói". Xem thử giờ khác: `-- --hour=22` / `?hour=22`.
+
 ### Phase 5 — Hoàn thiện (≈ 1 tuần)
 - Âm thanh nền (róc rách, bọt, tiếng mưa cho chum) có nút tắt, chụp ảnh, giảm chuyển động, responsive mobile (chạm = click, pinch-pan), tối ưu kích thước build (gzip/brotli), loading screen pastel.
 

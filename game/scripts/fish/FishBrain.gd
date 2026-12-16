@@ -1,4 +1,5 @@
 extends RefCounted
+const Health := preload("res://scripts/tank/TankHealth.gd")
 ## Float simulation, independent of Node2D; FishWorld provides the shared snapshot.
 var id := 0
 var species := ""
@@ -33,34 +34,22 @@ var school_heading := Vector2.ZERO
 var pursuit_id := -1
 ## Stream current (px/s scale) pushing fish downstream; swimming back to targets makes them face upstream.
 var current := 0.0
+## 0.55 when the water temperature is outside the species range: sluggish swimming.
+var temp_factor := 1.0
+## Hungry fish gather under this point near the surface; INF = not begging.
+var beg_point := Vector2.INF
 
 func flag(key: String) -> bool:
 	return bool(profile.get(key, false))
 
 func speed_multiplier() -> float:
-	return (0.5 if lights_on else 1.6) if flag("nocturnal") else 1.0
+	var light := ((0.5 if lights_on else 1.6) if flag("nocturnal") else (1.0 if lights_on else 0.6))
+	return light * temp_factor
 
 # Local wall-clock schedule, matching the DTO's HH:MM on/off contract.
 # Missing or invalid schedules intentionally mean daytime.
 func set_light_schedule(schedule: Variant, hour: float) -> void:
-	lights_on = true
-	if not schedule is Dictionary:
-		return
-	var start := _clock_hour(str(schedule.get("on", "")))
-	var end := _clock_hour(str(schedule.get("off", "")))
-	if start < 0 or end < 0:
-		return
-	lights_on = (hour >= start and hour < end) if start < end else (hour >= start or hour < end)
-	if start == end:
-		lights_on = true
-
-func _clock_hour(value: String) -> float:
-	var parts := value.split(":")
-	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
-		return -1
-	var h := int(parts[0])
-	var m := int(parts[1])
-	return h + m / 60.0 if h >= 0 and h < 24 and m >= 0 and m < 60 else -1.0
+	lights_on = Health.lights_on(schedule, hour)
 
 func setup(key: String, settings: Dictionary, water: Rect2, ground: Callable, index: int, seed_value: int) -> void:
 	species = key
@@ -210,7 +199,7 @@ func step(delta: float) -> void:
 				velocity = Vector2.ZERO
 				_resume()
 		"eat", "rest":
-			if timer <= 0:
+			if timer <= 0 or (state == "rest" and beg_point != Vector2.INF):
 				_resume()
 		"flee":
 			desired = _flee_from.direction_to(point) * speed * 2.5
@@ -245,14 +234,19 @@ func step(delta: float) -> void:
 					desired = Vector2.ZERO
 		_:
 			if timer <= 0 or point.distance_to(target) < 5:
-				if _rest_next:
+				if _rest_next and beg_point == Vector2.INF:
 					state = "rest"
 					timer = rng.randf_range(2.5, 6) if profile.behavior == "hover" else rng.randf_range(0.7, 2.2)
 					_rest_next = false
 				else:
 					_choose_target()
 					_rest_next = is_bottom() or profile.behavior == "hover" or (species == "betta" and rng.randf() < 0.65)
-			if state != "rest":
+			if beg_point != Vector2.INF and not is_bottom() and not flag("nocturnal"):
+				# Begging: hover just under the surface below the cursor, each fish at its own offset.
+				state = str(profile.behavior)
+				target = Vector2(beg_point.x + (id % 7 - 3) * 6, bounds.position.y + 4 + (id % 3) * 4).clamp(bounds.position, bounds.end)
+				desired = _arrive(target, speed * 1.4, 18) + social_force
+			elif state != "rest":
 				desired = _arrive(target, speed, 25)
 				if species == "rummynose" and school_heading != Vector2.ZERO:
 					desired = (school_heading * speed + school_force * 0.15).limit_length(speed)
@@ -262,7 +256,7 @@ func step(delta: float) -> void:
 					desired = (desired + school_force * 0.15).limit_length(speed)
 				desired += social_force
 	# Soft zone correction is bypassed for food, fleeing and the Cory air trip.
-	if state in ["wander", "school", "hover", "rest"] and not is_bottom():
+	if state in ["wander", "school", "hover", "rest"] and not is_bottom() and beg_point == Vector2.INF:
 		var band := _band()
 		desired.y += clampf(band.x - point.y, 0, 25) - clampf(point.y - band.y, 0, 25)
 	var acceleration := maxf(12, speed * float(profile.turnRate))

@@ -15,6 +15,10 @@ var waterfall := Vector2(-1, -1)
 var style: Dictionary = {}
 var ground := Callable()
 var aerated := false
+## Living-tank levels 0..1 from TankHealth: murk adds suspended particles, algae films the glass.
+var murk := 0.0
+var algae := 0.0
+var _algae_tex: Texture2D
 var _time := 0.0
 var _dust: Array[Vector3] = []
 var _bubbles: Array[Vector3] = []
@@ -33,12 +37,14 @@ func configure(layer_role: String, rect: Rect2, data: Dictionary, substrate: Cal
 	outdoor = bool(extra.get("outdoor", false))
 	weather = str(extra.get("weather", ""))
 	waterfall = extra.get("waterfall", Vector2(-1, -1))
+	murk = clampf(float(extra.get("murk", 0.0)), 0, 1)
+	algae = clampf(float(extra.get("algae", 0.0)), 0, 1)
 	aerated = "filter" in equipment or "co2" in equipment or float(style.current) > 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	if role == "Particles":
 		if style.effects.get("particles", true):
-			for index in range(40):
+			for index in range(40 + int(murk * 90)):
 				_dust.append(Vector3(rng.randf(), rng.randf(), rng.randf_range(0.3, 1)))
 		if aerated and style.effects.get("bubbles", true):
 			for index in range(18):
@@ -47,6 +53,7 @@ func configure(layer_role: String, rect: Rect2, data: Dictionary, substrate: Cal
 			for index in range(70):
 				_rain.append(Vector3(rng.randf(), rng.randf(), rng.randf_range(0.7, 1.3)))
 	_substrate_tex = null
+	_algae_tex = _bake_algae(seed_value) if role == "Glass" and algae > 0.01 else null
 	if role == "Substrate":
 		_tile = Textures.tile(str(style.substrate.tile), Color(style.substrate.fill), Color(style.substrate.grain))
 	if shape in ["jar", "box"]:
@@ -200,12 +207,13 @@ func _bake_substrate() -> Texture2D:
 
 func _particles() -> void:
 	var light := Color(style.colors.light)
+	var mote_color := light.lerp(Color("A8C686"), murk * 0.8)
 	for mote in _dust:
 		var x := water.position.x + fposmod(mote.x * water.size.x + _time * (1.5 + float(style.current) * 5), water.size.x - 2) + 1
 		var top := water.position.y + 6
 		var bottom := float(ground.call(x)) - 3
 		var y := top + fposmod(mote.y * (bottom - top) - _time * mote.z * 1.2, bottom - top)
-		draw_rect(Rect2(Vector2(x, y).floor(), Vector2.ONE), light)
+		draw_rect(Rect2(Vector2(x, y).floor(), Vector2.ONE), mote_color)
 	if not _bubbles.is_empty():
 		var emitter_x := water.position.x + 18
 		var bottom := float(ground.call(emitter_x)) - 2
@@ -283,6 +291,8 @@ func _distant() -> void:
 
 
 func _glass() -> void:
+	if _algae_tex != null:
+		draw_texture_rect(_algae_tex, water, false)
 	if shape == "jar":
 		_jar_corners()
 		return
@@ -297,6 +307,28 @@ func _glass() -> void:
 		var a := tank.position + Vector2(offset, 15)
 		var b := a + Vector2(25, 88)
 		draw_line(a, b, Color(0.839216, 0.941176, 0.909804, 0.18), 2)
+
+
+## Green film in 2x2 blocks: thickest along the side panes, the substrate line and the waterline.
+func _bake_algae(seed_value: int) -> Texture2D:
+	var w := maxi(1, int(water.size.x / 2))
+	var h := maxi(1, int(water.size.y / 2))
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 0.09
+	var image := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var threshold := 1.2 - algae * 0.85
+	var light := Color("7FA86A", 0.42)
+	var dark := Color("5E8C61", 0.55)
+	for y in range(h):
+		for x in range(w):
+			var edge := maxf(1.0 - minf(x, w - 1 - x) / 45.0, maxf(1.0 - (h - 1 - y) / 30.0, (1.0 - y / 10.0) * 0.6))
+			var value := (noise.get_noise_2d(x, y) * 0.5 + 0.5) * 0.65 + clampf(edge, 0, 1) * 0.7
+			if value > threshold + 0.18:
+				image.set_pixel(x, y, dark)
+			elif value > threshold:
+				image.set_pixel(x, y, light)
+	return ImageTexture.create_from_image(image)
 
 
 ## The jar's inside is rounded: cover the water rectangle's corners with glaze so fish there are hidden.

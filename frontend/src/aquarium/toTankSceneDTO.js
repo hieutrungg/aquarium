@@ -71,6 +71,7 @@ export function toTankSceneDTO(data = {}, now = Date.now()) {
         .map((task) => task.type))],
       daysSinceWaterChange: lastWaterChange
         ? Math.max(0, Math.floor((Number(now) - Date.parse(lastWaterChange)) / 86400000)) : null,
+      lastWaterChange: lastWaterChange ?? null,
       lastFed,
     },
     scene: tank.scene ?? { props: [], camera: { x: 0 } },

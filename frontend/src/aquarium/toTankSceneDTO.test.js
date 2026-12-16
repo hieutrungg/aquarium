@@ -28,7 +28,7 @@ test('adapts current API fields without mutating or forwarding private data', ()
   assert.deepEqual(dto.livestock[0].render, { canvas: 64, bodyPx: 38, swimZone: ['mid'], behavior: 'wander', speed: 1 });
   assert.equal(dto.plants[0].plantKey, 'duong_xi');
   assert.deepEqual(dto.water, { temp: 25.5, ph: 6.8, nitrate: 15, measuredAt: '2026-11-16T08:00:00Z' });
-  assert.deepEqual(dto.care, { overdue: ['water_change'], daysSinceWaterChange: 9, lastFed: '2026-11-17T07:30:00Z' });
+  assert.deepEqual(dto.care, { overdue: ['water_change'], daysSinceWaterChange: 9, lastWaterChange: '2026-11-08T08:00:00Z', lastFed: '2026-11-17T07:30:00Z' });
   assert.deepEqual(data, before);
 });
 

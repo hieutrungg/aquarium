@@ -67,6 +67,10 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 		_end_edit()
 	var tank: Dictionary = dto.get("tank", {})
 	status.text = "%s · %s · %d cá" % [tank.get("name", "Bể cá"), tank.get("style", "nature"), tank_view.fish_count]
+	# Living-tank hints so the visual changes have a cause the user can read.
+	for hint: Array in [[tank_view.turbidity > 0.3, "nước đục"], [tank_view.algae > 0.3, "rêu bám kính"], [world.hungry, "cá đói"]]:
+		if hint[0]:
+			status.text += " · " + hint[1]
 	_water = dto.get("water") if dto.get("water") is Dictionary else {}
 	var warning_list: Array = dto.get("warnings", [])
 	_warnings.text = "Cảnh báo %d" % warning_list.size()

@@ -12,6 +12,8 @@ const CAUSTICS := preload("res://shaders/caustics.gdshader")
 const RAYS := preload("res://shaders/god_rays.gdshader")
 const TINT := preload("res://shaders/water_tint.gdshader")
 const Plants := preload("res://scripts/tank/PlantLibrary.gd")
+const Health := preload("res://scripts/tank/TankHealth.gd")
+const NIGHT := Color("6878A8")
 const MAX_FISH := 120
 const LAYERS := ["Wall", "WaterBack", "HardscapeBack", "PlantsBack", "FishBack",
 	"HardscapeMid", "PlantsMid", "FishFront", "Substrate", "PlantsFront", "Particles", "Surface", "Glass"]
@@ -25,10 +27,21 @@ var layout: Array[Dictionary] = []
 var _layers: Dictionary = {}
 var prop_sprites: Array[Sprite2D] = []
 var _float_time := 0.0
+## Living-tank state, exposed for tests and the HUD.
+var turbidity := 0.0
+var algae := 0.0
+var daylight := 1.0
+var _night: Polygon2D
+var _rays: Polygon2D
+var _light_timer := 0.0
 
 
 func _process(delta: float) -> void:
 	_float_time += delta
+	_light_timer -= delta
+	if _light_timer <= 0 and is_instance_valid(_night):
+		_light_timer = 1.0
+		apply_daylight(Health.daylight(light_schedule(), Health.hour_now()))
 	for i in range(layout.size()):
 		if layout[i].layer != "Surface":
 			continue
@@ -48,6 +61,23 @@ func get_water_rect() -> Rect2:
 
 func get_tank_rect() -> Rect2:
 	return tank_rect
+
+
+## Tank light timer from the DTO; outdoor containers follow the sun instead.
+func light_schedule() -> Variant:
+	if bool(style.get("outdoor", false)):
+		return {"on": "06:00", "off": "18:30"}
+	return Bridge.current_dto.get("tank", {}).get("lightSchedule", null)
+
+
+## Night: multiply the tank by a moonlit blue and fade the light shafts with the dimmer.
+func apply_daylight(level: float) -> void:
+	daylight = clampf(level, 0, 1)
+	if is_instance_valid(_night):
+		_night.color = Color.WHITE.lerp(NIGHT, 1.0 - daylight)
+		_night.visible = daylight < 0.999
+	if is_instance_valid(_rays):
+		_rays.material.set_shader_parameter("intensity", float(style.light.god_rays) * daylight)
 
 
 func get_substrate_y(x: float) -> float:
@@ -88,7 +118,9 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 		# Outdoor containers sit lower; leave room for the rim and the balcony above.
 		water_rect = tank_rect.grow_individual(-26, -20, -26, -12)
 	var waterfall := Vector2(roundf(tank_rect.position.x + tank_rect.size.x * 0.68), tank_rect.position.y + 30) if shape == "paludarium" else Vector2(-1, -1)
-	var extra := {"tank": tank_rect, "shape": shape, "outdoor": bool(style.get("outdoor", false)), "weather": _weather(tank), "waterfall": waterfall}
+	turbidity = maxf(clampf(float(style.get("turbidity", 0)), 0, 1), Health.turbidity(dto))
+	algae = Health.algae(dto)
+	var extra := {"murk": turbidity, "algae": algae, "tank": tank_rect, "shape": shape, "outdoor": bool(style.get("outdoor", false)), "weather": _weather(tank), "waterfall": waterfall}
 	var seed_value := str(tank.get("id", "nature")).hash()
 	for layer_name: String in LAYERS:
 		var layer: Node2D
@@ -111,6 +143,7 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 		rays.material.set_shader_parameter("rect_size", water_rect.size)
 		rays.material.set_shader_parameter("light_color", Color(style.colors.light))
 		rays.material.set_shader_parameter("intensity", float(style.light.god_rays))
+		_rays = rays
 	if style.effects.get("caustics", true):
 		var lower := Rect2(water_rect.position + Vector2(0, water_rect.size.y / 2), Vector2(water_rect.size.x, water_rect.size.y / 2))
 		_effect(_layers.WaterBack, "WaterCaustics", _rect_polygon(lower), CAUSTICS)
@@ -127,15 +160,25 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 			fish.dto = item.duplicate(true)
 			fish.setup(str(item.get("speciesKey", "unknown")), item.get("render", {}), water_rect, get_substrate_y, fish_count, seed_value + fish_count * 7919)
 			fish.brain.current = float(style.get("current", 0))
+			var water: Dictionary = dto.get("water") if dto.get("water") is Dictionary else {}
+			fish.brain.temp_factor = 1.0 if Health.temp_ok(water.get("temp"), item.get("tempRange", fish.profile.get("tempRange"))) else 0.55
 			_layers["FishBack" if rng.randf() < 0.35 else "FishFront"].add_child(fish)
 			fish_count += 1
 		if fish_count >= MAX_FISH:
 			break
 	var tint := _effect(_layers.Glass, "WaterTint", _rect_polygon(water_rect), TINT)
-	tint.material.set_shader_parameter("turbidity", clampf(float(style.get("turbidity", 0)), 0, 1))
+	tint.material.set_shader_parameter("turbidity", turbidity)
 	var tint_color := Color(str(style.water_tint.color))
 	tint_color.a = clampf(float(style.water_tint.alpha), 0, 1)
 	tint.material.set_shader_parameter("water_color", tint_color)
+	_night = Polygon2D.new()
+	_night.name = "Night"
+	_night.polygon = _rect_polygon(tank_rect.grow(2))
+	var multiply := CanvasItemMaterial.new()
+	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	_night.material = multiply
+	_layers.Glass.add_child(_night)
+	apply_daylight(Health.daylight(light_schedule(), Health.hour_now()))
 	tank_built.emit()
 
 
@@ -216,7 +259,8 @@ func _effect(parent: Node2D, effect_name: String, points: PackedVector2Array, sh
 	effect.shader = shader
 	if shader == CAUSTICS:
 		effect.set_shader_parameter("light_color", Color(style.colors.light))
-		effect.set_shader_parameter("intensity", 0.07 * float(style.light.caustics))
+		# Algae on the glass blocks part of the light pattern.
+		effect.set_shader_parameter("intensity", 0.07 * float(style.light.caustics) * (1.0 - algae * 0.6))
 	polygon.material = effect
 	parent.add_child(polygon)
 	return polygon
@@ -254,7 +298,7 @@ func _weather(tank: Dictionary) -> String:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--weather="):
 			return arg.trim_prefix("--weather=")
-	if OS.has_feature("web") and bool(JavaScriptBridge.eval("location.search.includes(weather=rain)", true)):
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("location.search.includes('weather=rain')", true)):
 		return "rain"
 	return str(tank.get("weather", ""))
 

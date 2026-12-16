@@ -118,6 +118,7 @@ export function buildTankScene({ tank = {}, livestock = [], plants = [], hardsca
     care: {
       overdue: [...new Set(careTasks.filter((task) => !task.done && time(task.nextDue) < time(now)).map((task) => task.type))],
       daysSinceWaterChange: lastWaterChange ? Math.max(0, Math.floor((time(now) - time(lastWaterChange.lastDone)) / 86400000)) : null,
+      lastWaterChange: iso(lastWaterChange?.lastDone),
       lastFed: iso(lastFeeding?.lastDone),
     },
     scene: { props, camera: { x: tank.scene?.camera?.x ?? 0 } },

@@ -121,7 +121,7 @@ func run() -> void:
 		check(view.get_node("WaterBack").get_children().filter(func(n: Node) -> bool: return n is Parallax2D).size() == int(view.style.parallax_layers), "parallax layer count")
 		var tint: ShaderMaterial = view.get_node("Glass/WaterTint").material
 		check(is_equal_approx(tint.get_shader_parameter("water_color").a, view.style.water_tint.alpha), "water overlay alpha")
-		check(is_equal_approx(view.get_node("WaterBack/GodRays").material.get_shader_parameter("intensity"), view.style.light.god_rays), "ray intensity")
+		check(is_equal_approx(view.get_node("WaterBack/GodRays").material.get_shader_parameter("intensity"), view.style.light.god_rays * view.daylight), "ray intensity (dimmed at night)")
 		check(is_equal_approx(view.get_node("Substrate/SubstrateCaustics").material.get_shader_parameter("intensity"), 0.07 * view.style.light.caustics), "caustic intensity")
 	bridge._receive("scene:load", {"tank": {"id": "real", "style": "nature"}, "plants": [{"plantKey": "hygrophila"}]})
 	var calm: float = view.prop_sprites[0].material.get_shader_parameter("current")

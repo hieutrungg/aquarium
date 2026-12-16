@@ -3,6 +3,7 @@ signal demo_fish_selected(fish: Node2D)
 const Hash := preload("res://scripts/fish/Boids.gd")
 const FOOD := preload("res://scenes/fx/food.tscn")
 const Ripple := preload("res://scripts/fx/GlassRipple.gd")
+const Health := preload("res://scripts/tank/TankHealth.gd")
 var tank: Node2D
 var fishes: Array = []
 var brains: Array = []
@@ -14,6 +15,8 @@ var demo := false
 var interactions_enabled := true
 var rng := RandomNumberGenerator.new()
 var simulation_time := 0.0
+## Not fed for over a day (from the DTO); cleared by feeding in-game.
+var hungry := false
 
 func setup(view: Node2D) -> void:
 	tank = view
@@ -27,6 +30,8 @@ func rebuild() -> void:
 	frame = 0
 	simulation_time = 0
 	rng.seed = 12012
+	var bridge := get_node_or_null("/root/Bridge")
+	hungry = bridge != null and Health.hungry(bridge.current_dto, Time.get_unix_time_from_system())
 	for layer: Node2D in tank.fish_layers():
 		for fish in layer.get_children():
 			fishes.append(fish)
@@ -50,10 +55,12 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	var started := Time.get_ticks_usec()
 	simulation_time += delta
-	var clock := Time.get_time_dict_from_system()
-	var hour := float(clock.hour) + float(clock.minute) / 60.0
-	var bridge := get_node_or_null("/root/Bridge")
-	var schedule: Variant = bridge.current_dto.get("tank", {}).get("lightSchedule", null) if bridge != null else null
+	var lights := Health.lights_on(tank.light_schedule(), Health.hour_now())
+	var beg := Vector2.INF
+	if hungry and pellets.is_empty():
+		var mouse := tank.get_global_mouse_position()
+		if tank.get_water_rect().grow(8).has_point(mouse):
+			beg = mouse
 	var surfaces: Array[Vector2] = []
 	var shelters: Array[Vector2] = []
 	# Existing TankView prop sprites expose the current rendered coordinates.
@@ -81,8 +88,8 @@ func step(delta: float) -> void:
 		pellet.advance(delta)
 	for fish in fishes:
 		var brain: RefCounted = fish.brain
-		if brain.flag("nocturnal"):
-			brain.set_light_schedule(schedule, hour)
+		brain.lights_on = lights
+		brain.beg_point = beg if beg != Vector2.INF and absf(brain.point.x - beg.x) < 200 else Vector2.INF
 		if brain.flag("territorial") or brain.flag("finNipper"):
 			brain.neighbors = boids.neighbors(brain.home if brain.flag("territorial") else brain.point, 140, "", brain.id)
 		brain.school_heading = heading if brain.species == "rummynose" else Vector2.ZERO
@@ -124,6 +131,7 @@ func feed(at: Vector2) -> void:
 		tank.get_node("Particles").add_child(pellet)
 		pellet.setup((at + Vector2(rng.randf_range(-10, 10), rng.randf_range(-3, 3))).clamp(tank.get_water_rect().position + Vector2(4, 4), tank.get_water_rect().end - Vector2(4, 4)), tank.get_water_rect(), tank.get_substrate_y, rng.randf() * TAU)
 		pellets.append(pellet)
+	hungry = false
 	# Once per click/batch, never per pellet or per fish eating.
 	get_node("/root/Bridge").send("action:feed", {"at": int(Time.get_unix_time_from_system())})
 
