@@ -1,15 +1,15 @@
 {
   "bbox": {
-    "x": 20,
+    "x": 16,
     "y": 5,
-    "width": 48,
+    "width": 63,
     "height": 86
   },
   "pivot": {
-    "x": 44,
+    "x": 48,
     "y": 48
   },
   "anchor": "center",
-  "source": "handdrawn",
-  "file": "art/handdrawn/altum_angel.px"
+  "source": "agy",
+  "file": "art/raw/altum_angel.png"
 }

@@ -1,15 +1,15 @@
 {
   "bbox": {
-    "x": 4,
-    "y": 18,
+    "x": 11,
+    "y": 20,
     "width": 41,
-    "height": 28
+    "height": 24
   },
   "pivot": {
-    "x": 24,
+    "x": 32,
     "y": 32
   },
   "anchor": "center",
-  "source": "handdrawn",
-  "file": "art/handdrawn/molly.px"
+  "source": "agy",
+  "file": "art/raw/molly.png"
 }

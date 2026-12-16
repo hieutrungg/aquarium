@@ -1,15 +1,15 @@
 {
   "bbox": {
-    "x": 4,
+    "x": 11,
     "y": 23,
     "width": 42,
-    "height": 18
+    "height": 17
   },
   "pivot": {
-    "x": 25,
+    "x": 32,
     "y": 32
   },
   "anchor": "center",
-  "source": "handdrawn",
-  "file": "art/handdrawn/swordtail.px"
+  "source": "agy",
+  "file": "art/raw/swordtail.png"
 }

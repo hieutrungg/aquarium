@@ -1,9 +1,9 @@
 {
   "anchor": "top",
   "pivot": {
-    "x": 40,
+    "x": 39,
     "y": 0
   },
-  "source": "handdrawn",
-  "file": "art/handdrawn/pothos.px"
+  "source": "agy",
+  "file": "art/raw/pothos.png"
 }

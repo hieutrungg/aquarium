@@ -104,9 +104,9 @@ func _wall() -> void:
 	draw_rect(Rect2(lamp_x + 4, 41, lamp_width - 8, 2), Color("F4ECD6"))
 
 
-## Balcony: sky by real local hour (3 posterized bands), sun or moon, railing, tiled floor, then the container shell.
+## Balcony: sky by local hour (TankHealth.hour_now, so --hour / ?hour apply) (3 posterized bands), sun or moon, railing, tiled floor, then the container shell.
 func _outdoor() -> void:
-	var hour := int(Time.get_datetime_dict_from_system().hour)
+	var hour := int(preload("res://scripts/tank/TankHealth.gd").hour_now())
 	var bands: Array = ["B8E1D5", "D6F0E8", "F9F5E9"]
 	if hour < 5 or hour >= 19:
 		bands = ["35574F", "5E9E8E", "76B5A5"]

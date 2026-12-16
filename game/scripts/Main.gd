@@ -301,8 +301,9 @@ func _setup_options() -> void:
 	menu.add_theme_stylebox_override("panel", panel)
 	menu.add_theme_stylebox_override("hover", hover)
 	for key in ["font_color", "font_hover_color", "font_separator_color"]:
-		menu.add_theme_color_override(key, Color("35574F"))
-	menu.add_theme_font_size_override("font_size", 12)
+		menu.add_theme_color_override(key, Color("1F3A34"))
+	menu.add_theme_font_override("font", _options.theme.default_font)
+	menu.add_theme_font_size_override("font_size", 13)
 	menu.add_theme_icon_override("checked", _check_icon(true))
 	menu.add_theme_icon_override("unchecked", _check_icon(false))
 	menu.add_check_item("Âm thanh (M)", 0)

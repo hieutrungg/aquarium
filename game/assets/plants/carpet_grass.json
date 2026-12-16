@@ -4,6 +4,6 @@
     "x": 32,
     "y": 16
   },
-  "source": "handdrawn",
-  "file": "art/handdrawn/carpet_grass.px"
+  "source": "agy",
+  "file": "art/raw/carpet_grass.png"
 }

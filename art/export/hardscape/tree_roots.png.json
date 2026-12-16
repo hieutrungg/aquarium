@@ -1,0 +1,9 @@
+{
+  "anchor": "bottom",
+  "pivot": {
+    "x": 64,
+    "y": 96
+  },
+  "source": "agy",
+  "file": "art/raw/tree_roots.png"
+}

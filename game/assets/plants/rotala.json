@@ -1,9 +1,9 @@
 {
   "anchor": "bottom",
   "pivot": {
-    "x": 16,
+    "x": 22,
     "y": 96
   },
-  "source": "handdrawn",
-  "file": "art/handdrawn/rotala.px"
+  "source": "agy",
+  "file": "art/raw/rotala.png"
 }
