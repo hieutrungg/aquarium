@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-stream",
+    "name": "Demo suối",
+    "style": "stream",
+    "shape": "rect",
+    "dimensions": {
+      "length": 100,
+      "width": 40,
+      "height": 40
+    },
+    "volume": 160,
+    "equipment": [
+      "filter",
+      "light"
+    ],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-zebra_danio",
+      "speciesKey": "zebra_danio",
+      "name": "Sọc ngựa",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-white_cloud",
+      "speciesKey": "white_cloud",
+      "name": "Trâm",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-stream_goby",
+      "speciesKey": "stream_goby",
+      "name": "Bống suối",
+      "quantity": 2,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-hillstream_loach",
+      "speciesKey": "hillstream_loach",
+      "name": "Tỳ bà bướm",
+      "quantity": 2,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-stream_loach",
+      "speciesKey": "stream_loach",
+      "name": "Chạch suối",
+      "quantity": 2,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

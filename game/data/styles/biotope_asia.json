@@ -23,27 +23,25 @@
     "bubbles": true,
     "particles": true
   },
-  "sway": 2.0,
-  "current": 0.0,
-  "turbidity": 0.0,
+  "sway": 2,
+  "current": 0,
+  "turbidity": 0,
   "defaults": {
     "hardscape": [
       {
-        "spriteKey": "seiryu_l",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "seiryu_m",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "seiryu_s",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "driftwood_branch",
         "quantity": 1,
-        "position": "background"
+        "type": "rock",
+        "spriteKey": "river_stone_l"
+      },
+      {
+        "quantity": 2,
+        "type": "rock",
+        "spriteKey": "river_stone_m"
+      },
+      {
+        "quantity": 1,
+        "type": "driftwood",
+        "spriteKey": "tree_roots"
       }
     ],
     "plants": [

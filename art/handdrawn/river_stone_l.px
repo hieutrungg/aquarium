@@ -1,0 +1,20 @@
+# Đá cuội suối lớn 80x44, neo đáy (đáy phẳng do elip bị cắt). Vẽ tay bởi Claude.
+SIZE 80 44
+C o #4F5B55
+C s #6E7D74
+C m #9AA59B
+C l #C3CBC1
+C h #F4ECD6
+C b #CDB98F
+C w #FFFDF6
+O 40 30 39 30 o
+O 40 30 38 29 s
+O 38 28 35 26 m
+O 34 22 27 18 l
+O 30 12 13 6 h
+O 26 10 6 2 w
+# đốm khoáng
+P 52,20:b 58,26:b 47,31:s 20,24:b 63,33:s 29,34:s 55,14:l 15,30:s 41,24:b 68,28:s
+# bóng đáy
+R 6 41 68 1 s
+R 3 43 74 1 o

@@ -1,0 +1,25 @@
+# Súng nổi 48x32 nhìn ngang: hoa hồng nằm trên lá, 2 lá tròn phẳng sát mặt nước, cuống thả xuống. Vẽ tay bởi Claude.
+SIZE 48 32
+C a #3F6B4A
+C b #5E8C61
+C c #7FA86A
+C d #A8C686
+C p #F2A7C3
+C q #F07C6C
+C w #FFFDF6
+C y #F5D06B
+# lá trái và phải (ellip dẹt, viền đậm)
+O 13 6 12 2.6 a
+O 13 6 11 1.8 c
+L 3 5 22 5 d
+O 34 7 11 2.6 a
+O 34 7 10 1.8 b
+L 25 6 43 6 c
+P 13,4:aa 34,5:a
+# hoa ngồi trên lá (cánh hồng, nhụy vàng)
+P 22,0:p.w.p 21,1:pwpwpwp 20,2:qpwpypwpq 21,3:qpppppq 23,4:qqq
+# cuống
+L 12 9 10 31 b
+L 15 9 17 31 a
+L 34 10 36 31 b
+L 26 6 25 31 a

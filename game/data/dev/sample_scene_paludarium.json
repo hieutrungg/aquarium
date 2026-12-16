@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-paludarium",
+    "name": "Demo bán cạn",
+    "style": "paludarium",
+    "shape": "rect",
+    "dimensions": {
+      "length": 60,
+      "width": 40,
+      "height": 60
+    },
+    "volume": 144,
+    "equipment": [
+      "filter",
+      "light"
+    ],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-guppy",
+      "speciesKey": "guppy",
+      "name": "Bảy màu",
+      "quantity": 6,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-rummynose",
+      "speciesKey": "rummynose",
+      "name": "Sóc đầu đỏ",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-molly",
+      "speciesKey": "molly",
+      "name": "Bình tích",
+      "quantity": 3,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

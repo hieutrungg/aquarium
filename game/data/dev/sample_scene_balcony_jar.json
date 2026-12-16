@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-balcony_jar",
+    "name": "Demo chum ban công",
+    "style": "balcony_jar",
+    "shape": "rect",
+    "dimensions": {
+      "length": 50,
+      "width": 50,
+      "height": 45
+    },
+    "volume": 113,
+    "equipment": [],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-fancy_goldfish",
+      "speciesKey": "fancy_goldfish",
+      "name": "Ba đuôi",
+      "quantity": 2,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-guppy",
+      "speciesKey": "guppy",
+      "name": "Bảy màu",
+      "quantity": 6,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-swordtail",
+      "speciesKey": "swordtail",
+      "name": "Đuôi kiếm",
+      "quantity": 3,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

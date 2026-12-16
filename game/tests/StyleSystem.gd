@@ -31,9 +31,12 @@ func run() -> void:
 		check(Solver.solve({}, style, water, ground) == Solver.solve({}, style, water, ground), "deterministic: " + key)
 	check(Styles.load_style("unknown") == Styles.load_style("nature"), "unknown fallback")
 	check(Styles.load_style("../dutch") == Styles.load_style("nature"), "path fallback")
-	for key: String in ["paludarium", "balcony_jar", "foam_box"]:
-		check(Styles.load_style(key).get("todo_shape", false), "deferred shape")
-	check(Plants.all().size() == 14, "six existing + eight new plants")
+	check(Styles.load_style("paludarium").shape == "paludarium" and float(Styles.load_style("paludarium").water_level) < 0.6, "paludarium has shallow water")
+	for key: String in ["balcony_jar", "foam_box"]:
+		check(Styles.load_style(key).outdoor and Styles.load_style(key).shape in ["jar", "box"], "outdoor container: " + key)
+	for key: String in Styles.KEYS:
+		check(not Styles.load_style(key).has("todo_shape"), "no deferred shapes left: " + key)
+	check(Plants.all().size() == 18, "14 aquatic + 2 floating + 2 land plants")
 	for key: String in Plants.all():
 		var profile := Plants.profile(key)
 		check(profile.has_all(["band", "heightPx", "sway", "colorGroup"]), "plant schema")

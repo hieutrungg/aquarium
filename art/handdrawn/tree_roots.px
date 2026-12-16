@@ -1,0 +1,42 @@
+# Bộ rễ cây ngập nước (biotope Amazon) 128x96, neo đáy: rễ to vươn lên phải, rễ tơ thả xuống. Vẽ tay bởi Claude.
+SIZE 128 96
+C h #8B6B4E
+C m #6B5241
+C k #4A3A2E
+C d #2B3433
+# rễ chính
+T 24 91 34 66 6 h m k
+T 34 66 52 44 6 h m k
+T 52 44 78 29 5 h m k
+T 78 29 104 20 4 h m k
+T 104 20 124 16 3 h m k
+# rễ phụ phải
+T 44 91 50 74 5 h m k
+T 50 74 66 59 4 h m k
+T 66 59 90 49 4 h m k
+T 90 49 116 45 3 h m k
+# rễ lên trái
+T 12 91 16 76 4 h m k
+T 16 76 30 55 4 h m k
+T 30 55 40 37 3 h m k
+T 40 37 48 23 3 h m k
+# rễ thấp
+T 60 91 74 82 3 h m k
+T 74 82 96 74 3 h m k
+T 96 74 120 72 2 h k k
+# rễ tơ
+L 60 40 58 52 k
+L 70 34 69 44 k
+L 84 30 86 40 d
+L 98 24 97 33 k
+L 112 21 114 29 d
+L 74 55 73 64 k
+L 96 50 98 58 d
+L 108 47 107 55 k
+L 22 70 19 80 d
+L 36 50 33 60 k
+L 84 76 83 84 d
+# gốc tụ
+O 30 93 22 4 k
+O 30 92 20 3 m
+R 6 95 52 1 d

@@ -1,0 +1,24 @@
+# Mặt xốp (hạt polystyrene) 16x16: hạt 4px xếp so le nên tự liền mạch. Vẽ tay bởi Claude.
+SIZE 16 16
+C w #FFFFFF
+C h #C3CBC1
+C c #F4ECD6
+C s #E8D9B5
+G 0 0
+shhsshhsshhsshhs
+hwwhhwwhhwwhhwwh
+hwchhwchhwchhwch
+shhsshhsshhsshhs
+hsshhsshhsshhssh
+whhwwhhwwhhwwhhw
+chhwchhwchhwchhw
+hsshhsshhsshhssh
+shhsshhsshhsshhs
+hwwhhwwhhwwhhwwh
+hwchhwchhwchhwch
+shhsshhsshhsshhs
+hsshhsshhsshhssh
+whhwwhhwwhhwwhhw
+chhwchhwchhwchhw
+hsshhsshhsshhssh
+END

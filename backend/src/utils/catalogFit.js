@@ -32,11 +32,11 @@ export function catalogFit(item, context = null) {
 
 export function buildCatalog(species, plants, context = null) {
   return {
-    species: species.map((item) => ({ speciesKey: item.speciesKey, slug: item.slug ?? null,
+    species: species.map((item) => ({ id: item._id ? String(item._id) : null, speciesKey: item.speciesKey, slug: item.slug ?? null,
       name: item.commonName, sciName: item.sciName ?? null, adultSize: item.adultSize,
       render: item.render ?? null, tempRange: item.tempRange ?? null, phRange: item.phRange ?? null,
       temperament: item.temperament, styles: catalogStyles(item), fit: catalogFit(item, context) })),
-    plants: plants.map((item) => ({ plantKey: item.plantKey, name: item.name, position: item.position,
+    plants: plants.map((item) => ({ id: item._id ? String(item._id) : null, plantKey: item.plantKey, name: item.name, position: item.position,
       light: item.light, co2: item.co2, styles: catalogStyles(item), fit: catalogFit(item, context) })),
   };
 }

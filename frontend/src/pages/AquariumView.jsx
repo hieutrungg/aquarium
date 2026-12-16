@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/client.js';
-import { canFeed, fetchTankScene, findFeedingTask, TANK_STYLES } from '../aquarium/tankSceneActions.js';
+import { canFeed, fetchTankScene, findFeedingTask, TANK_STYLES, toShopRequest } from '../aquarium/tankSceneActions.js';
 import { useGodotBridge } from '../aquarium/useGodotBridge.js';
 
 const GAME_URL = '/aquarium/index.html';
@@ -96,9 +96,29 @@ function TankAquarium({ id }) {
     },
     onError: () => showToast('Chưa đổi được phong cách. Vui lòng thử lại.', true),
   });
-  const { ready, reset, acknowledgeSave } = useGodotBridge(iframeRef, dto, {
+  const { data: catalog } = useQuery({
+    queryKey: ['catalog', id],
+    queryFn: async ({ signal }) => (await api.get('/catalog', { params: { tankId: id }, signal })).data,
+    refetchOnWindowFocus: false,
+  });
+  const addFromShop = useMutation({
+    mutationFn: async (request) => api.post(request.path, request.body),
+    onSuccess: async (_, request) => {
+      await queryClient.invalidateQueries({ queryKey: ['tank', id] });
+      await queryClient.invalidateQueries({ queryKey: ['catalog', id] });
+      await refetch();
+      showToast(`Đã thêm ${request.body.name} vào bể`);
+    },
+    onError: () => showToast('Chưa thêm được. Vui lòng thử lại.', true),
+  });
+  const { ready, reset, acknowledgeSave, send } = useGodotBridge(iframeRef, dto, {
     onFeed,
     onSave: (payload) => saveScene.mutate(payload),
+    onShopAdd: (payload) => {
+      const request = toShopRequest(id, payload);
+      if (request) addFromShop.mutate(request);
+      else showToast('Mục này chưa có trong danh mục máy chủ.', true);
+    },
     onOpenSpecies: (payload) => {
       if (typeof payload?.speciesSlug === 'string' && payload.speciesSlug.trim()) {
         navigate(`/species/${encodeURIComponent(payload.speciesSlug)}`);
@@ -106,6 +126,10 @@ function TankAquarium({ id }) {
     },
   });
   const warnings = dto?.warnings ?? [];
+
+  useEffect(() => {
+    if (ready && catalog) send('catalog:load', catalog);
+  }, [ready, catalog, send]);
 
   useEffect(() => {
     const controller = new AbortController();

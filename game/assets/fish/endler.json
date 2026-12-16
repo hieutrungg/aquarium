@@ -1,0 +1,26 @@
+{
+  "cell": 22.2,
+  "offset": {
+    "x": 1.4000000000000057,
+    "y": 5.600000000000012
+  },
+  "logicalSize": {
+    "width": 48,
+    "height": 47
+  },
+  "bbox": {
+    "x": 17,
+    "y": 26,
+    "width": 30,
+    "height": 12
+  },
+  "colors": 16,
+  "warnings": [
+    "Merged 17 palette colors down to 16."
+  ],
+  "anchor": "center",
+  "pivot": {
+    "x": 32,
+    "y": 32
+  }
+}

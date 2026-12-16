@@ -478,6 +478,14 @@ Kiểm tra `event.origin` cả hai phía.
 
 **Nghiệm thu:** mỗi style có 1 file JSON mẫu dựng ra cảnh khác biệt rõ khi đặt cạnh nhau; mọi cá qua QA.
 
+**Trạng thái (2026-12-16): ✅ xong.** Đủ 10 style có mẫu `data/dev/sample_scene_<style>.json` (chạy `-- --style=<key>` hoặc `?style=<key>`;
+mưa: `--weather=rain` / `?weather=rain`); 32/32 loài có sprite; cửa hàng trong game (`catalog:load` → `shop:add`) chạy end-to-end.
+- Hình dạng: `shape` trong style — `paludarium` (nước theo `water_level`, vách đá + thác + gờ rêu), `jar` (thân chum gốm, góc trong bo tròn), `box` (vách xốp); `outdoor` = trời theo giờ thực + ban công.
+- Công cụ: Codex đã về gói free (không dùng được) → asset sinh bằng agy (`gemini-4-hydrogen-*`), phần agy hết quota do Claude vẽ tay `.px`
+  (pixelgrid có thêm cọ `R` chữ nhật, `O` elip, `L` đường, `T` nét dày, `Q` tam giác). Code Phase 3 phần cuối do Claude viết.
+- DB dev cho e2e chạy riêng cổng **27019** (`launch.json` → `mongodb`, backend có `MONGO_URI` trỏ sang) — dịch vụ MongoDB thật ở 27017 không bị đụng.
+  Seed thủ công: `MONGO_URI=mongodb://127.0.0.1:27019/aquaverse npm run seed`.
+
 ### Phase 4 — Bể "sống" theo dữ liệu (≈ 1 tuần)
 - WaterQualityFx, rêu kính theo lịch quá hạn, ngày/đêm theo lịch đèn, nhiệt độ ảnh hưởng hành vi, cá nhắc cho ăn.
 

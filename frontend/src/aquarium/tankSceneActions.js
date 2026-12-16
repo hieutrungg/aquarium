@@ -30,3 +30,22 @@ export async function fetchTankScene(api, id, getTank, signal) {
     return toTankSceneDTO(await getTank());
   }
 }
+
+const OBJECT_ID = /^[a-f0-9]{24}$/i;
+const PLANT_POSITIONS = ['foreground', 'midground', 'background', 'floating'];
+
+// Validates a `shop:add` message from the game iframe and maps it to the existing add-item API.
+// Returns null for anything malformed (the iframe is same-origin but its payload is still untrusted input).
+export function toShopRequest(tankId, payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  const { kind, id, name } = payload;
+  const quantity = Number(payload.quantity ?? 1);
+  if (!OBJECT_ID.test(String(id ?? '')) || !Number.isInteger(quantity) || quantity < 1 || quantity > 50) return null;
+  const label = typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : 'Không tên';
+  if (kind === 'fish') return { path: `/tanks/${tankId}/livestock`, body: { speciesId: id, name: label, quantity } };
+  if (kind === 'plant') {
+    const position = PLANT_POSITIONS.includes(payload.position) ? payload.position : 'midground';
+    return { path: `/tanks/${tankId}/plants`, body: { plantId: id, name: label, quantity, position } };
+  }
+  return null;
+}

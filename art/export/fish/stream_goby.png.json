@@ -1,0 +1,24 @@
+{
+  "cell": 19.25,
+  "offset": {
+    "x": 11.5,
+    "y": 12.5
+  },
+  "logicalSize": {
+    "width": 54,
+    "height": 54
+  },
+  "bbox": {
+    "x": 12,
+    "y": 24,
+    "width": 40,
+    "height": 16
+  },
+  "colors": 12,
+  "warnings": [],
+  "anchor": "center",
+  "pivot": {
+    "x": 32,
+    "y": 32
+  }
+}

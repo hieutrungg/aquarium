@@ -49,6 +49,7 @@ export function useGodotBridge(iframeRef, dto, handlers = {}) {
       } else if (message.type === 'action:feed') latestHandlers.current.onFeed?.(message.payload);
       else if (message.type === 'scene:save') latestHandlers.current.onSave?.(message.payload);
       else if (message.type === 'open:species') latestHandlers.current.onOpenSpecies?.(message.payload);
+      else if (message.type === 'shop:add') latestHandlers.current.onShopAdd?.(message.payload);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

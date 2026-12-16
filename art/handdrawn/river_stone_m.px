@@ -1,0 +1,15 @@
+# Đá cuội vừa 48x28, xám ấm, neo đáy. Vẽ tay bởi Claude.
+SIZE 48 28
+C o #4F5B55
+C s #6E7D74
+C m #9AA59B
+C l #C3CBC1
+C h #F4ECD6
+C b #CDB98F
+O 24 19 23 19 o
+O 24 19 22 18 s
+O 23 17 20 15 b
+O 21 14 15 10 l
+O 18 8 7 3 h
+P 30,16:m 12,18:m 35,20:s 26,21:m 16,13:b
+R 2 27 44 1 o

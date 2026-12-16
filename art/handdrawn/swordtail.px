@@ -1,0 +1,32 @@
+# Cá Đuôi kiếm đỏ (đực) 64x64, quay phải: thân thon đỏ cam, thuỳ đuôi dưới kéo dài thành kiếm viền đen. Vẽ tay bởi Claude.
+SIZE 64 64
+C v #A03038
+C r #D9534F
+C t #F07C6C
+C y #F29A4A
+C g #F5D06B
+C k #2B3433
+C w #FFFFFF
+# đuôi (thuỳ trên)
+O 16 30 5 5 v
+O 16 30 4 4 r
+# kiếm (thuỳ dưới)
+R 4 35 14 1 k
+R 4 36 14 1 g
+R 5 37 13 1 y
+R 4 38 14 1 k
+# thân
+O 31 32 14 6 v
+O 31 32 13 5 r
+O 30 29 10 2 t
+O 32 35 9 1.5 y
+# vây lưng
+O 29 25 6 2.5 v
+O 29 25 5 1.5 t
+# vây bụng/hậu môn
+O 33 39 3 1.5 v
+# mắt
+O 40 31 1.6 1.6 w
+P 41,31:k
+# miệng
+P 45,32:v

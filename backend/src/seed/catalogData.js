@@ -29,7 +29,7 @@ const rows = [
   ['molly', 'Bình tích', 'Poecilia sphenops', 46, 'mid', 'forage', 3, 1, 'paludarium', 10, 80, [24,28], [7,8.5], 'easy', 'peaceful', 'omnivore', 'Cá đẻ con thường rỉa rêu theo nhóm. Ưa nước có khoáng và không gian bơi thoáng.'],
   ['fancy_goldfish', 'Ba đuôi', 'Carassius auratus', 64, 'mid', 'forage', 1, 0.5, 'balcony_jar foam_box', 20, 100, [18,24], [7,8], 'medium', 'peaceful', 'omnivore', 'Cá vàng đuôi kép bơi chậm và thích rỉa đáy. Thải nhiều nên cần thể tích lớn và lọc tốt.'],
   ['swordtail', 'Đuôi kiếm', 'Xiphophorus hellerii', 54, 'mid', 'wander', 3, 1.2, 'balcony_jar foam_box', 12, 100, [22,28], [7,8.2], 'easy', 'semi-aggressive', 'omnivore', 'Cá đực có thùy đuôi dưới kéo dài như kiếm. Cá đực có thể rượt nhau nên cần khoảng bơi rộng.'],
-  ['otocinclus', 'Otto', 'Otocinclus sp.', 34, 'bottom', 'glass_cling', 6, 0.6, 'lowtech', 4, 40, [22,27], [6,7.5], 'medium', 'peaceful', 'herbivore', 'Cá nhỏ bám kính và lá để rỉa rêu. Cần bể đã ổn định và nguồn thức ăn bổ sung.'],
+  ['otocinclus', 'Otto', 'Otocinclus vittatus', 34, 'bottom', 'glass_cling', 6, 0.6, 'lowtech', 4, 40, [22,27], [6,7.5], 'medium', 'peaceful', 'herbivore', 'Cá nhỏ bám kính và lá để rỉa rêu. Cần bể đã ổn định và nguồn thức ăn bổ sung.'],
   ['bumblebee_goby', 'Bống vàng', 'Brachygobius sp.', 28, 'bottom', 'rest', 1, 0.5, 'lowtech', 4, 40, [24,28], [7,8.5], 'hard', 'semi-aggressive', 'carnivore', 'Cá sọc vàng đen thường đậu và giữ lãnh thổ nhỏ. Cần xác định đúng loài để chọn nước ngọt hoặc lợ phù hợp.'],
   ['bristlenose', 'Tỳ bà mini', 'Ancistrus sp.', 48, 'bottom', 'glass_cling', 1, 0.6, 'lowtech', 12, 100, [22,28], [6,7.5], 'easy', 'peaceful', 'herbivore', 'Cá bám gỗ và kính, hoạt động nhiều về đêm. Cần lũa và thức ăn thực vật bổ sung.'],
   ['black_skirt', 'Cánh buồm', 'Gymnocorymbus ternetzi', 40, 'mid', 'school', 6, 1, 'lowtech', 6, 80, [20,26], [6,7.5], 'easy', 'semi-aggressive', 'omnivore', 'Cá thân cao với vây hậu môn như cánh buồm. Nên nuôi đàn để giảm rượt đuổi.'],
@@ -64,6 +64,8 @@ const plantRows = [
   ['bucephalandra', 'Trầu bà thủy sinh Buce', 'Bucephalandra sp.', 'low', 'optional', 'medium', 'midground', 'nature lowtech paludarium stream', 40],
   ['hornwort', 'Rong đuôi chó', 'Ceratophyllum demersum', 'medium', 'not_needed', 'easy', 'background', 'lowtech balcony_jar foam_box', 120],
   ['frogbit', 'Bèo Nhật', 'Limnobium laevigatum', 'medium', 'not_needed', 'easy', 'floating', 'lowtech balcony_jar foam_box paludarium biotope_amazon', 24],
+  ['water_lily', 'Súng', 'Nymphaea sp.', 'high', 'not_needed', 'easy', 'floating', 'balcony_jar foam_box', 32],
+  ['duckweed', 'Bèo tấm', 'Lemna minor', 'medium', 'not_needed', 'easy', 'floating', 'balcony_jar foam_box paludarium lowtech', 8],
 ];
 
 export const catalogPlants = plantRows.map(([plantKey, name, sciName, light, co2, difficulty, position, styles, heightPx]) => ({

@@ -1,0 +1,26 @@
+# Nền rêu đất cho phần cạn bể bán cạn, 16x16. Vẽ tay bởi Claude.
+SIZE 16 16
+C a #3F6B4A
+C b #5E8C61
+C c #7FA86A
+C d #A8C686
+C e #CFE3A8
+C w #6B5241
+G 0 0
+cdcbcdddcbbcdcdc
+ddcbbcdecbacddcb
+dccbacddcbbcdecb
+bcbaabcccbwbccba
+cdcbbcdecbbacdcb
+decbcddccbacddcd
+ccbawbcccbbcdccb
+bcbbbcdecbcbcbba
+cdcbccdccbcdecdc
+dedcbbcbbaccddcb
+dccbawbcbbcbccba
+bcbbbcdccbcddcbc
+cdcbcdeccbacdecb
+ddcbbcccbwbccdcb
+cbbabcdcbbbcbcba
+ccbbcddecbcdcccb
+END

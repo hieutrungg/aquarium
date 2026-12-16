@@ -1,0 +1,46 @@
+# Thần tiên Ai Cập (Pterophyllum altum) 96x96, quay phải. Vẽ tay bởi Claude (bản 2).
+# Thân đĩa dẹt rất cao, trán có bậc lõm trên mõm, vây lưng & hậu môn là hai lưỡi liềm dài vuốt về sau,
+# đuôi đàn lia, 3 vạch nâu đỏ (một vạch qua mắt), 2 sợi vây bụng dài.
+SIZE 96 96
+C o #46504E
+C m #C3CBC1
+C l #FFFDF6
+C f #E8D9B5
+C g #CDB98F
+C r #8B6B4E
+C v #A03038
+C k #2B3433
+# vây lưng: viền rồi lòng vây
+Q 38 34 62 30 30 5 o
+Q 40 34 59 31 32 8 f
+L 44 33 33 11 g
+L 50 32 34 9 g
+# vây hậu môn (đối xứng xuống dưới)
+Q 38 62 62 66 30 90 o
+Q 40 62 59 65 32 87 f
+L 44 63 33 85 g
+L 50 64 34 87 g
+# đuôi đàn lia
+Q 34 48 20 34 20 62 o
+Q 33 48 22 37 22 59 f
+L 22 37 30 47 g
+L 22 59 30 49 g
+# thân đĩa đứng
+O 50 48 15 21 o
+O 50 48 14 20 m
+O 46 40 8 10 l
+# 3 vạch dọc nâu đỏ (giữ trong thân)
+O 59 47 1.6 15 r
+O 50 48 2 19 r
+O 41 48 1.6 16 r
+# trán có bậc + mõm nhỏ
+L 60 29 62 37 o
+L 62 37 65 41 o
+L 65 41 66 45 o
+P 66,46:oo 67,47:o 66,48:oo
+# mắt đỏ
+O 59 43 2.2 2.2 v
+P 59,43:k 58,42:l
+# hai sợi vây bụng dài
+L 53 66 57 89 f
+L 55 66 60 89 o

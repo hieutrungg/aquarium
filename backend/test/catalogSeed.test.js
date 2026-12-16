@@ -49,17 +49,22 @@ test('plant mapping contains all additions with valid enums and unique keys', ()
 });
 
 test('reseed upserts by stable keys and preserves unkeyed library records', async () => {
-  const legacy = { _id: 'legacy', sciName: 'Otocinclus vittatus', commonName: 'Otto cũ' };
+  // Old seeds stored Otocinclus unkeyed under the slug the catalog now wants.
+  const legacy = { _id: 'legacy', sciName: 'Otocinclus vittatus', commonName: 'Otto cũ', slug: 'otocinclus' };
   const fishRecords = [legacy];
   const plantRecords = [{ _id: 'old-plant', name: 'Cây cũ' }];
   const model = (records, key) => ({ findOneAndUpdate(filter, update, options) {
     assert.equal(options.upsert, true);
     assert.equal(options.runValidators, true);
     const item = update.$set;
-    if (item[key]) assert.deepEqual(filter, { [key]: item[key] });
+    const legacyMatch = (record) => !record[key] && (record.sciName === item.sciName || (item[key] && record.slug === item[key]));
+    if (item[key] && key === 'speciesKey') {
+      assert.deepEqual(filter, { $or: [{ [key]: item[key] }, { sciName: item.sciName, [key]: { $exists: false } },
+        { slug: item[key], [key]: { $exists: false } }] });
+    } else if (item[key]) assert.deepEqual(filter, { [key]: item[key] });
     else assert.deepEqual(filter, { sciName: item.sciName, [key]: { $exists: false } });
-    let found = records.find((record) => item[key] ? record[key] === item[key]
-      : !record[key] && record.sciName === item.sciName);
+    let found = records.find((record) => (item[key] && record[key] === item[key])
+      || ((!item[key] || key === 'speciesKey') && legacyMatch(record)));
     if (!found) {
       found = { _id: `id-${records.length}`, ...update.$setOnInsert };
       records.push(found);
@@ -73,7 +78,10 @@ test('reseed upserts by stable keys and preserves unkeyed library records', asyn
   const before = JSON.stringify({ fishRecords, plantRecords });
   await seedCatalog(fishModel, plantModel);
   assert.equal(JSON.stringify({ fishRecords, plantRecords }), before);
-  assert.equal(fishRecords.length, species.length + 1);
+  // The pre-catalog Otocinclus is adopted (same _id, now keyed), not duplicated.
+  assert.equal(fishRecords.length, species.length);
   assert.equal(plantRecords.length, plants.length + 1);
-  assert.deepEqual(fishRecords[0], legacy);
+  assert.equal(fishRecords[0]._id, 'legacy');
+  assert.equal(fishRecords[0].speciesKey, 'otocinclus');
+  assert.equal(new Set(fishRecords.map((r) => r.slug ?? r._id)).size, fishRecords.length);
 });

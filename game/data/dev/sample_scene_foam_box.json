@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-foam_box",
+    "name": "Demo thùng xốp",
+    "style": "foam_box",
+    "shape": "rect",
+    "dimensions": {
+      "length": 60,
+      "width": 45,
+      "height": 40
+    },
+    "volume": 108,
+    "equipment": [],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-guppy",
+      "speciesKey": "guppy",
+      "name": "Bảy màu",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-swordtail",
+      "speciesKey": "swordtail",
+      "name": "Đuôi kiếm",
+      "quantity": 3,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-paradise_fish",
+      "speciesKey": "paradise_fish",
+      "name": "Cờ / Thiên đường",
+      "quantity": 1,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

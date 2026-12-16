@@ -71,3 +71,17 @@ test('legacy tank failure propagates after a missing scene endpoint', async () =
   await assert.rejects(fetchTankScene({ get: async () => { throw { response: { status: 404 } }; } }, 'a',
     async () => { throw failure; }), (error) => error === failure);
 });
+
+test('toShopRequest maps fish and plants to the add-item API and rejects bad payloads', async () => {
+  const { toShopRequest } = await import('./tankSceneActions.js');
+  const id = 'a'.repeat(24);
+  assert.deepEqual(toShopRequest('t1', { kind: 'fish', id, name: 'Neon', quantity: 3 }),
+    { path: '/tanks/t1/livestock', body: { speciesId: id, name: 'Neon', quantity: 3 } });
+  assert.deepEqual(toShopRequest('t1', { kind: 'plant', id, name: 'Súng', position: 'floating' }),
+    { path: '/tanks/t1/plants', body: { plantId: id, name: 'Súng', quantity: 1, position: 'floating' } });
+  assert.equal(toShopRequest('t1', { kind: 'plant', id, position: '<script>' }).body.position, 'midground');
+  for (const bad of [null, {}, { kind: 'fish', id: 'nope' }, { kind: 'fish', id, quantity: 0 },
+    { kind: 'fish', id, quantity: 51 }, { kind: 'rock', id }, { kind: 'fish', id: null }]) {
+    assert.equal(toShopRequest('t1', bad), null);
+  }
+});

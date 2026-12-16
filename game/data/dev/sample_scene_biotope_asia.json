@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-biotope_asia",
+    "name": "Demo suối rừng châu Á",
+    "style": "biotope_asia",
+    "shape": "rect",
+    "dimensions": {
+      "length": 80,
+      "width": 40,
+      "height": 40
+    },
+    "volume": 128,
+    "equipment": [
+      "filter",
+      "light"
+    ],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-endler",
+      "speciesKey": "endler",
+      "name": "Bảy màu rừng",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-harlequin",
+      "speciesKey": "harlequin",
+      "name": "Tam giác",
+      "quantity": 8,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-platy",
+      "speciesKey": "platy",
+      "name": "Mún",
+      "quantity": 4,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-paradise_fish",
+      "speciesKey": "paradise_fish",
+      "name": "Cờ / Thiên đường",
+      "quantity": 1,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

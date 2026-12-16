@@ -8,11 +8,12 @@
         "--dbpath",
         "backend/.mongo-data",
         "--port",
-        "27017",
+        "27019",
         "--bind_ip",
         "127.0.0.1"
       ],
-      "port": 27017
+      "port": 27019,
+      "autoPort": false
     },
     {
       "name": "frontend",
@@ -32,7 +33,10 @@
         "dev"
       ],
       "cwd": "backend",
-      "port": 5000
+      "port": 5000,
+      "env": {
+        "MONGO_URI": "mongodb://127.0.0.1:27019/aquaverse"
+      }
     }
   ]
 }

@@ -2,15 +2,15 @@
   "key": "paludarium",
   "substrate": {
     "tile": "sand_fine",
-    "back_height": 40,
-    "front_height": 22,
+    "back_height": 26,
+    "front_height": 16,
     "curve": 3,
     "fill": "#E8D9B5",
     "grain": "#CDB98F",
     "rim": "#F4ECD6"
   },
   "colors": {
-    "wall": "#3F6B4A",
+    "wall": "#76B5A5",
     "water": "#B8E1D5",
     "light": "#D6F0E8",
     "wood": "#8B6B4E",
@@ -23,41 +23,38 @@
     "bubbles": true,
     "particles": true
   },
-  "sway": 2.0,
-  "current": 0.0,
-  "turbidity": 0.0,
+  "sway": 2,
+  "current": 0,
+  "turbidity": 0,
   "defaults": {
     "hardscape": [
       {
-        "spriteKey": "seiryu_l",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "seiryu_m",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "seiryu_s",
-        "quantity": 1
-      },
-      {
-        "spriteKey": "driftwood_branch",
         "quantity": 1,
-        "position": "background"
+        "type": "rock",
+        "spriteKey": "river_stone_m"
+      },
+      {
+        "quantity": 2,
+        "type": "rock",
+        "spriteKey": "river_stone_s"
       }
     ],
     "plants": [
       {
-        "quantity": 4,
+        "quantity": 3,
         "plantKey": "java_fern"
       },
       {
-        "quantity": 5,
+        "quantity": 3,
         "plantKey": "moss"
       },
       {
-        "quantity": 3,
+        "quantity": 2,
         "plantKey": "anubias"
+      },
+      {
+        "quantity": 2,
+        "plantKey": "duckweed"
       }
     ]
   },
@@ -72,5 +69,6 @@
     "god_rays": 0.55
   },
   "floating_allowed": true,
-  "todo_shape": true
+  "shape": "paludarium",
+  "water_level": 0.42
 }

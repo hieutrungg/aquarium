@@ -31,6 +31,8 @@ var social_timer := 4.0
 var slide_origin := Vector2.ZERO
 var school_heading := Vector2.ZERO
 var pursuit_id := -1
+## Stream current (px/s scale) pushing fish downstream; swimming back to targets makes them face upstream.
+var current := 0.0
 
 func flag(key: String) -> bool:
 	return bool(profile.get(key, false))
@@ -270,6 +272,9 @@ func step(delta: float) -> void:
 		acceleration = speed * 100
 	velocity = velocity.move_toward(desired, acceleration * delta)
 	point += velocity * delta
+	# Bottom-hugging and clinging fish shelter from the flow.
+	if current > 0 and not is_bottom() and not state.begins_with("cling"):
+		point.x += current * 7.0 * delta
 	constrain()
 
 func _arrive(destination: Vector2, speed: float, radius: float) -> Vector2:

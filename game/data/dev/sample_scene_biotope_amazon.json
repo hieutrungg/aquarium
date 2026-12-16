@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "tank": {
+    "id": "dev-biotope_amazon",
+    "name": "Demo Amazon nước đen",
+    "style": "biotope_amazon",
+    "shape": "rect",
+    "dimensions": {
+      "length": 100,
+      "width": 45,
+      "height": 45
+    },
+    "volume": 203,
+    "equipment": [
+      "filter",
+      "light"
+    ],
+    "lightSchedule": {
+      "on": "08:00",
+      "off": "18:00"
+    }
+  },
+  "livestock": [
+    {
+      "id": "lv-cardinal_tetra",
+      "speciesKey": "cardinal_tetra",
+      "name": "Neon vua",
+      "quantity": 12,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-pencilfish",
+      "speciesKey": "pencilfish",
+      "name": "Bút chì",
+      "quantity": 6,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-panda_cory",
+      "speciesKey": "panda_cory",
+      "name": "Chuột Panda",
+      "quantity": 5,
+      "variant": null,
+      "render": {}
+    },
+    {
+      "id": "lv-altum_angel",
+      "speciesKey": "altum_angel",
+      "name": "Thần tiên Ai Cập",
+      "quantity": 2,
+      "variant": null,
+      "render": {}
+    }
+  ],
+  "plants": [],
+  "hardscape": [],
+  "water": {
+    "temp": 25,
+    "ph": 7,
+    "nitrate": 10,
+    "measuredAt": "2026-12-15T08:00:00Z"
+  },
+  "care": {
+    "overdue": [],
+    "daysSinceWaterChange": 3,
+    "lastFed": "2026-12-16T07:30:00Z"
+  },
+  "scene": {
+    "props": [],
+    "camera": {
+      "x": 0
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,47 @@
+# Trầu bà 48x64 mọc từ gờ đá trên-phải, dây rủ xuống trái; lá tim xanh vân kem. Vẽ tay bởi Claude.
+SIZE 48 64
+C a #3F6B4A
+C b #5E8C61
+C c #7FA86A
+C d #A8C686
+C e #F4ECD6
+C y #CFE3A8
+# dây leo
+L 40 2 36 12 a
+L 36 12 28 20 a
+L 28 20 22 30 a
+L 22 30 16 40 a
+L 16 40 12 52 a
+L 12 52 9 62 a
+L 42 3 44 14 a
+L 44 14 41 26 a
+# lá (viền đậm, thân xanh, vân kem, gân)
+O 38 7 5 4 a
+O 38 7 4 3 c
+O 36 6 1.5 1 e
+L 38 5 38 10 b
+O 32 14 4 3.5 a
+O 32 14 3 2.5 b
+O 33 13 1.2 1 y
+O 25 21 5 4 a
+O 25 21 4 3 c
+O 23 20 1.5 1 e
+L 25 19 25 24 b
+O 21 29 4 3.5 a
+O 21 29 3 2.5 c
+O 20 28 1.2 1 y
+O 17 38 4.5 4 a
+O 17 38 3.5 3 b
+O 16 37 1.5 1 e
+O 13 47 4 3.5 a
+O 13 47 3 2.5 c
+O 12 46 1.2 1 y
+O 10 56 3.5 3 a
+O 10 56 2.5 2 b
+O 44 13 4 3.5 a
+O 44 13 3 2.5 c
+O 43 12 1.2 1 e
+O 41 24 3.5 3 a
+O 41 24 2.5 2 b
+# chân bám gờ
+R 36 0 10 2 a

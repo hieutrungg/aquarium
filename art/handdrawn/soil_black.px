@@ -1,0 +1,25 @@
+# Phân nền đen (aqua soil) 16x16, liền mạch. Vẽ tay bởi Claude.
+SIZE 16 16
+C a #2B3433
+C b #46504E
+C e #4F5B55
+C c #4A3A2E
+C d #6B5241
+G 0 0
+aebaaacdaaebaaab
+abbaaaddabbaacba
+aaaacbaaaaaabbaa
+acbaabbaedaaabea
+addaaaaabbaacbaa
+aaaebaaaaaaaddaa
+aaabbaacbaebaaaa
+cbaaaaaddabbaacd
+ddaaebaaaaaaaadd
+aaaabbaaacbaebaa
+aebaaaaaaddabbaa
+abbaacbaaaaaaaac
+aaaaaddaaebaaaad
+acbaaaaaabbaacba
+addaebaacbaaadda
+aaaabbaaddaaaaaa
+END

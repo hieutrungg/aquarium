@@ -5,6 +5,9 @@ signal message_received(type: String, payload: Variant)
 signal message_sent(type: String, payload: Variant)
 
 var current_dto: Dictionary = {}
+## Shop catalog `{species:[...], plants:[...]}` from the host page (or built from local data in dev).
+var catalog: Dictionary = {}
+signal catalog_loaded(catalog: Dictionary)
 var applying_patch := false
 
 # Keep both JavaScript functions alive for the lifetime of the listener.
@@ -55,18 +58,21 @@ func _load_dev_scene() -> void:
 		var query: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('style') || 'nature'", true)
 		style_key = str(query)
 	style_key = str(preload("res://scripts/tank/StyleLibrary.gd").load_style(style_key).key)
-	if not stress and style_key in ["dutch", "lowtech"]:
-		path = "res://data/dev/sample_scene_%s.json" % style_key
+	var styled := "res://data/dev/sample_scene_%s.json" % style_key
+	var has_sample := FileAccess.file_exists(styled)
+	if not stress and has_sample:
+		path = styled
 	var json := FileAccess.get_file_as_string(path)
 	var dto: Variant = JSON.parse_string(json)
 	if dto is Dictionary:
-		if not stress and style_key not in ["nature", "dutch", "lowtech"]:
+		if not stress and not has_sample:
 			dto.tank.style = style_key
 			dto.tank.id = "dev-" + style_key
 			dto.plants = []
 			dto.hardscape = []
 			dto.scene.props = []
 		_receive("scene:load", dto)
+		_receive("catalog:load", _dev_catalog())
 	else:
 		push_error("Cannot read " + path)
 
@@ -94,6 +100,9 @@ func _receive(type: String, payload: Variant) -> void:
 	if type == "scene:load" and payload is Dictionary:
 		current_dto = payload.duplicate(true)
 		scene_loaded.emit(current_dto)
+	elif type == "catalog:load" and payload is Dictionary:
+		catalog = payload
+		catalog_loaded.emit(catalog)
 	elif type == "scene:patch" and payload is Dictionary:
 		current_dto = merge_patch(current_dto, payload)
 		applying_patch = true
@@ -116,3 +125,19 @@ func remember_scene(scene: Dictionary) -> void:
 func _exit_tree() -> void:
 	if _window != null and _listener != null:
 		_window.removeEventListener("message", _listener)
+
+
+## Offline catalog for the desktop editor / direct web demo: local profiles, no ids, no fit score.
+func _dev_catalog() -> Dictionary:
+	var species: Array = []
+	var profiles: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/species_profiles.json"))
+	if profiles is Dictionary:
+		for key: String in profiles:
+			species.append({"id": null, "speciesKey": key, "name": profiles[key].get("nameVi", key), "fit": null})
+	var plants: Array = []
+	var flora: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/plants.json"))
+	if flora is Dictionary:
+		for key: String in flora:
+			if flora[key].get("band", "") != "land":
+				plants.append({"id": null, "plantKey": key, "name": key.capitalize(), "position": flora[key].get("band", "midground"), "fit": null})
+	return {"species": species, "plants": plants}

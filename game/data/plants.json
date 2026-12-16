@@ -82,5 +82,29 @@
     "colorGroup": "green",
     "sway": 0.4,
     "band": "floating"
+  },
+  "water_lily": {
+    "heightPx": 32,
+    "colorGroup": "pink",
+    "sway": 0.3,
+    "band": "floating"
+  },
+  "duckweed": {
+    "heightPx": 8,
+    "colorGroup": "green",
+    "sway": 0.2,
+    "band": "floating"
+  },
+  "land_fern": {
+    "heightPx": 40,
+    "colorGroup": "green",
+    "sway": 0.8,
+    "band": "land"
+  },
+  "pothos": {
+    "heightPx": 64,
+    "colorGroup": "green",
+    "sway": 0.4,
+    "band": "land"
   }
 }

@@ -43,6 +43,8 @@ func _ready() -> void:
 	Bridge.scene_loaded.connect(_on_scene_loaded)
 	$HUD/Feed.pressed.connect(func() -> void: set_feeding(not feeding))
 	_setup_layout_hud()
+	var shop := preload("res://scripts/ui/ShopPanel.gd").new()
+	$HUD.add_child(shop)
 
 func set_feeding(enabled: bool) -> void:
 	feeding = enabled and not editing

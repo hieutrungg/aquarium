@@ -1,0 +1,35 @@
+# Bèo tấm 64x8 nhìn ngang ở mặt nước: lá tròn li ti phía trên, rễ tơ thả xuống. Vẽ tay bởi Claude.
+SIZE 64 8
+C a #5E8C61
+C c #7FA86A
+C d #A8C686
+C e #CFE3A8
+C r #CFE3A8
+O 2 2 2 1.4 c
+O 6 2 2 1.4 d
+O 10 2 2 1.4 c
+O 13 2 1.5 1.4 d
+O 17 2 2 1.4 c
+O 21 2 2 1.4 d
+O 25 2 2 1.4 c
+O 28 2 1.5 1.4 d
+O 32 2 2 1.4 c
+O 36 2 2 1.4 d
+O 40 2 2 1.4 c
+O 43 2 1.5 1.4 d
+O 47 2 2 1.4 c
+O 51 2 2 1.4 d
+O 55 2 2 1.4 c
+O 58 2 1.5 1.4 d
+O 61 2 2 1.4 c
+P 1,1:e 9,1:e 16,1:e 24,1:e 31,1:e 39,1:e 46,1:e 54,1:e 60,1:e
+R 0 3 64 1 a
+L 3 4 3 7 r
+L 10 4 10 6 r
+L 17 4 17 7 r
+L 25 4 25 5 r
+L 32 4 32 7 r
+L 40 4 40 6 r
+L 47 4 47 7 r
+L 55 4 55 5 r
+L 61 4 61 7 r

@@ -1,0 +1,56 @@
+# Lan can ban công 64x48 lặp ngang (mép trái/phải khớp nhau), có chậu đất nung treo. Vẽ tay bởi Claude.
+SIZE 64 48
+C k #9C8463
+C r #F4ECD6
+C s #CDB98F
+C t #F29A4A
+C u #E39A5C
+C v #A03038
+C b #5E8C61
+C c #7FA86A
+C d #A8C686
+# tay vịn trên
+R 0 10 64 1 k
+R 0 11 64 2 r
+R 0 13 64 1 s
+R 0 14 64 1 k
+# thanh dọc (cách 8px, liền mạch khi lặp)
+R 3 15 2 29 r
+R 11 15 2 29 r
+R 19 15 2 29 r
+R 27 15 2 29 r
+R 35 15 2 29 r
+R 43 15 2 29 r
+R 51 15 2 29 r
+R 59 15 2 29 r
+R 5 15 1 29 s
+R 13 15 1 29 s
+R 21 15 1 29 s
+R 29 15 1 29 s
+R 37 15 1 29 s
+R 45 15 1 29 s
+R 53 15 1 29 s
+R 61 15 1 29 s
+# thanh ngang dưới
+R 0 43 64 1 k
+R 0 44 64 2 r
+R 0 46 64 1 s
+R 0 47 64 1 k
+# chậu treo
+R 34 13 2 3 k
+R 48 13 2 3 k
+R 32 16 20 2 u
+R 33 18 18 9 t
+R 33 18 2 9 u
+R 49 18 2 9 v
+R 34 27 16 2 v
+# cây trong chậu
+O 37 12 4 4 b
+O 42 9 5 5 c
+O 47 12 4 4 b
+O 41 8 2 2 d
+P 36,10:d 46,10:d 44,6:d
+L 38 15 34 24 c
+L 47 15 50 22 b
+O 34 24 2 1.5 c
+O 50 22 2 1.5 b

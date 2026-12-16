@@ -23,23 +23,26 @@
     "bubbles": false,
     "particles": true
   },
-  "sway": 2.0,
-  "current": 0.0,
-  "turbidity": 0.0,
+  "sway": 2,
+  "current": 0,
+  "turbidity": 0,
   "defaults": {
-    "hardscape": [
-    ],
+    "hardscape": [],
     "plants": [
       {
-        "quantity": 5,
-        "plantKey": "frogbit"
-      },
-      {
-        "quantity": 4,
-        "plantKey": "hygrophila"
+        "quantity": 1,
+        "plantKey": "water_lily"
       },
       {
         "quantity": 3,
+        "plantKey": "duckweed"
+      },
+      {
+        "quantity": 3,
+        "plantKey": "hygrophila"
+      },
+      {
+        "quantity": 2,
         "plantKey": "hornwort"
       }
     ]
@@ -55,5 +58,6 @@
     "god_rays": 0.55
   },
   "floating_allowed": true,
-  "todo_shape": true
+  "shape": "box",
+  "outdoor": true
 }

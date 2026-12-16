@@ -9,7 +9,11 @@ const SIZES := {"seiryu_l": Vector2i(96, 64), "seiryu_m": Vector2i(64, 48),
 	"ludwigia_red": Vector2i(32, 96), "alternanthera": Vector2i(40, 48),
 	"hygrophila": Vector2i(32, 104), "dwarf_sag": Vector2i(64, 20),
 	"cryptocoryne": Vector2i(40, 40), "bucephalandra": Vector2i(28, 20),
-	"hornwort": Vector2i(32, 112), "frogbit": Vector2i(48, 32)}
+	"hornwort": Vector2i(32, 112), "frogbit": Vector2i(48, 32),
+	"water_lily": Vector2i(48, 32), "duckweed": Vector2i(64, 8), "land_fern": Vector2i(48, 40),
+	"pothos": Vector2i(48, 64), "river_stone_l": Vector2i(80, 44), "river_stone_m": Vector2i(48, 28),
+	"river_stone_s": Vector2i(26, 14), "tree_roots": Vector2i(128, 96), "rock_wall": Vector2i(160, 160),
+	"catappa_leaf": Vector2i(26, 10)}
 static var _cache: Dictionary = {}
 
 

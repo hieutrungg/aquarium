@@ -70,8 +70,13 @@ const diseases = [
 
 // Model injection keeps the keyed upsert contract testable without MongoDB.
 export async function seedCatalog(SpeciesModel = Species, PlantModel = Plant) {
+  // A keyed species adopts a pre-catalog record of the same sciName (keeps its _id and slug for existing
+  // tanks); inserting a second one would collide on the unique slug and duplicate the library entry.
   const savedSpecies = await Promise.all(species.map((item) => SpeciesModel.findOneAndUpdate(
-    item.speciesKey ? { speciesKey: item.speciesKey } : { sciName: item.sciName, speciesKey: { $exists: false } },
+    item.speciesKey
+      ? { $or: [{ speciesKey: item.speciesKey }, { sciName: item.sciName, speciesKey: { $exists: false } },
+        { slug: item.speciesKey, speciesKey: { $exists: false } }] }
+      : { sciName: item.sciName, speciesKey: { $exists: false } },
     { $set: item, $setOnInsert: { slug: item.speciesKey || slugify(item.commonName) } },
     { upsert: true, new: true, runValidators: true },
   )));

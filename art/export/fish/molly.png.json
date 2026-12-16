@@ -1,0 +1,15 @@
+{
+  "bbox": {
+    "x": 4,
+    "y": 18,
+    "width": 41,
+    "height": 28
+  },
+  "pivot": {
+    "x": 24,
+    "y": 32
+  },
+  "anchor": "center",
+  "source": "handdrawn",
+  "file": "art/handdrawn/molly.px"
+}

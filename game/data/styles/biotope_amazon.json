@@ -23,20 +23,20 @@
     "bubbles": true,
     "particles": true
   },
-  "sway": 2.0,
-  "current": 0.0,
-  "turbidity": 0.0,
+  "sway": 2,
+  "current": 0,
+  "turbidity": 0,
   "defaults": {
     "hardscape": [
       {
-        "quantity": 2,
+        "quantity": 1,
         "type": "driftwood",
-        "spriteKey": "driftwood_branch"
+        "spriteKey": "tree_roots"
       },
       {
         "quantity": 1,
-        "type": "rock",
-        "spriteKey": "seiryu_s"
+        "type": "driftwood",
+        "spriteKey": "driftwood_branch"
       }
     ],
     "plants": [

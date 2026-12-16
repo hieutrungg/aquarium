@@ -17,6 +17,8 @@ const LAYERS := ["Wall", "WaterBack", "HardscapeBack", "PlantsBack", "FishBack",
 	"HardscapeMid", "PlantsMid", "FishFront", "Substrate", "PlantsFront", "Particles", "Surface", "Glass"]
 
 var water_rect := Rect2(Vector2(20, 44), Vector2(600, 300))
+## Whole container; differs from water_rect only when the water is shallow (paludarium).
+var tank_rect := water_rect
 var fish_count := 0
 var style: Dictionary = {}
 var layout: Array[Dictionary] = []
@@ -42,6 +44,10 @@ func _ready() -> void:
 
 func get_water_rect() -> Rect2:
 	return water_rect
+
+
+func get_tank_rect() -> Rect2:
+	return tank_rect
 
 
 func get_substrate_y(x: float) -> float:
@@ -70,20 +76,32 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 	fish_count = 0
 	# SceneState is also an engine resource class, so resolve our autoload by path.
 	var size: Vector2 = get_node("/root/SceneState").scene_size()
-	water_rect = Rect2(Vector2(roundf((640.0 - size.x) / 2.0), 44), size.round())
+	tank_rect = Rect2(Vector2(roundf((640.0 - size.x) / 2.0), 44), size.round())
+	water_rect = tank_rect
 	var tank: Dictionary = dto.get("tank", {})
 	style = Styles.load_style(str(tank.get("style", "nature")))
+	var shape := str(style.get("shape", "rect"))
+	if shape == "paludarium":
+		var depth := roundf(tank_rect.size.y * clampf(float(style.get("water_level", 0.42)), 0.2, 0.9))
+		water_rect = Rect2(Vector2(tank_rect.position.x, tank_rect.end.y - depth), Vector2(tank_rect.size.x, depth))
+	elif shape in ["jar", "box"]:
+		# Outdoor containers sit lower; leave room for the rim and the balcony above.
+		water_rect = tank_rect.grow_individual(-26, -20, -26, -12)
+	var waterfall := Vector2(roundf(tank_rect.position.x + tank_rect.size.x * 0.68), tank_rect.position.y + 30) if shape == "paludarium" else Vector2(-1, -1)
+	var extra := {"tank": tank_rect, "shape": shape, "outdoor": bool(style.get("outdoor", false)), "weather": _weather(tank), "waterfall": waterfall}
 	var seed_value := str(tank.get("id", "nature")).hash()
 	for layer_name: String in LAYERS:
 		var layer: Node2D
 		if layer_name in ["Wall", "WaterBack", "Substrate", "Particles", "Surface", "Glass"]:
 			layer = Scenery.new()
-			layer.configure(layer_name, water_rect, style, get_substrate_y, tank.get("equipment", []), seed_value)
+			layer.configure(layer_name, water_rect, style, get_substrate_y, tank.get("equipment", []), seed_value, extra)
 		else:
 			layer = Node2D.new()
 		layer.name = layer_name
 		add_child(layer)
 		_layers[layer_name] = layer
+	if shape == "paludarium":
+		_build_land(extra, seed_value)
 	_layers.FishBack.modulate = Color.WHITE.lerp(Color("8FC9BA"), 0.30)
 	_layers.PlantsBack.modulate = Color.WHITE.lerp(Color("8FC9BA"), 0.15)
 	_layers.WaterBack.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -108,6 +126,7 @@ func _on_scene_loaded(dto: Dictionary) -> void:
 			var fish := Fish.instantiate()
 			fish.dto = item.duplicate(true)
 			fish.setup(str(item.get("speciesKey", "unknown")), item.get("render", {}), water_rect, get_substrate_y, fish_count, seed_value + fish_count * 7919)
+			fish.brain.current = float(style.get("current", 0))
 			_layers["FishBack" if rng.randf() < 0.35 else "FishFront"].add_child(fish)
 			fish_count += 1
 		if fish_count >= MAX_FISH:
@@ -228,3 +247,50 @@ func _substrate_polygon() -> PackedVector2Array:
 	points.append(water_rect.end)
 	points.append(Vector2(water_rect.position.x, water_rect.end.y))
 	return points
+
+
+## Weather from the DTO, overridable for demos with `--weather=rain` (desktop) or `?weather=rain` (web).
+func _weather(tank: Dictionary) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--weather="):
+			return arg.trim_prefix("--weather=")
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("location.search.includes(weather=rain)", true)):
+		return "rain"
+	return str(tank.get("weather", ""))
+
+
+## Paludarium land: rock wall behind (waterfall groove centred on extra.waterfall.x), mossy ledge with land plants in front.
+func _build_land(extra: Dictionary, seed_value: int) -> void:
+	var wall := Textures.asset("hardscape", "rock_wall")
+	var sprite := Sprite2D.new()
+	sprite.name = "RockWall"
+	sprite.texture = wall.texture
+	sprite.centered = false
+	# The groove sits at x 76..84 of the 160px drawing (plus the 2px pad); bottom dips into the water.
+	sprite.position = Vector2(extra.waterfall.x - 82, water_rect.position.y + 24 - wall.texture.get_height())
+	_layers.HardscapeBack.add_child(sprite)
+	var land := Scenery.new()
+	land.name = "Land"
+	land.configure("Land", water_rect, style, get_substrate_y, [], seed_value, extra)
+	add_child(land)
+	move_child(land, _layers.Glass.get_index())
+	_layers["Land"] = land
+	var ledge_top := water_rect.position.y - 18
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in range(4):
+		var key := "land_fern" if i % 2 == 0 else "pothos"
+		var asset := Textures.asset("plants", key)
+		var plant := Sprite2D.new()
+		plant.texture = asset.texture
+		plant.centered = false
+		plant.offset = -asset.pivot
+		var x := tank_rect.position.x + 20 + i * (tank_rect.size.x * 0.36 - 30) / 3.0
+		# Pothos hangs from the ledge edge (pivot top), ferns stand on it (pivot bottom).
+		plant.position = Vector2(roundf(x + rng.randf_range(-6, 6)), ledge_top - 3 if key == "land_fern" else ledge_top + 2)
+		var sway := ShaderMaterial.new()
+		sway.shader = SWAY
+		sway.set_shader_parameter("strength", 0.4)
+		sway.set_shader_parameter("phase", rng.randf() * TAU)
+		plant.material = sway
+		land.add_child(plant)
