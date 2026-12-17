@@ -1,24 +1,15 @@
 {
-  "cell": 15.7,
-  "offset": {
-    "x": 10.100000000000005,
-    "y": 6.900000000000016
-  },
-  "logicalSize": {
-    "width": 66,
-    "height": 66
-  },
   "bbox": {
     "x": 7,
     "y": 23,
     "width": 50,
-    "height": 18
+    "height": 17
   },
-  "colors": 13,
-  "warnings": [],
-  "anchor": "center",
   "pivot": {
     "x": 32,
     "y": 32
-  }
+  },
+  "anchor": "center",
+  "source": "agy",
+  "file": "art/raw/stream_loach.png"
 }

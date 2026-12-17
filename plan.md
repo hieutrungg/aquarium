@@ -506,7 +506,7 @@ mưa: `--weather=rain` / `?weather=rain`); 32/32 loài có sprite; cửa hàng t
 - Menu **Tùy chọn** (dưới "Sắp xếp"): Âm thanh (M), Giảm chuyển động, Chụp ảnh bể (P). Lưu ở `user://prefs.cfg` (autoload `Prefs`); giảm chuyển động mặc định theo `prefers-reduced-motion` / `?reduced` / `--reduced-motion` → cây đứng yên, tắt caustics, hạt/sóng chậm ×0.25.
 - Chụp ảnh: ẩn HUD, PNG 1280×720 (nearest) — web tải xuống, desktop lưu `user://photos`.
 - Zoom 1–3×: con lăn, pinch trackpad, chụm 2 ngón; kéo để pan cả ngang lẫn dọc khi đã zoom. Chạm = click nhờ emulate mouse của Godot.
-- Asset vẽ tay → agy (2026-12-16, `docs/tasks/A-050.agy.md`): đã thay molly, swordtail, altum_angel, anubias, rotala, vallisneria, carpet_grass, land_fern, pothos, water_lily, tree_roots. Đợt 2 (2026-12-17, `docs/tasks/A-051.agy.md`): duckweed, rock_wall, river_stone_l/m/s, balcony_rail, tile soil_black/sand_white/gravel/styrofoam/moss_ground. hillstream_loach bản mới không khá hơn → giữ bản cũ.
+- Asset vẽ tay → agy (2026-12-16, `docs/tasks/A-050.agy.md`): đã thay molly, swordtail, altum_angel, anubias, rotala, vallisneria, carpet_grass, land_fern, pothos, water_lily, tree_roots. Đợt 2 (2026-12-17, `docs/tasks/A-051.agy.md`): duckweed, rock_wall, river_stone_l/m/s, balcony_rail, tile soil_black/sand_white/gravel/styrofoam/moss_ground. Đợt 3 (`docs/tasks/A-052.agy.md`): hillstream_loach (thân dẹt hơn), stream_loach.
 - Chữ HUD: mực đậm `#1F3A34` + font emboldened, viền nút 2px (tương phản trên nút cam ~6.9:1 thay vì 4.5:1).
 - Loading pastel bằng `html/head_include` (khung kem, thanh tiến độ cam). `npm run build` tự nén `dist/aquarium` → wasm 37,7 MB còn 7,6 MB (br) / 9,7 MB (gz); host cần bật phục vụ file `.br/.gz` có sẵn.
 

@@ -1,24 +1,15 @@
 {
-  "cell": 17.863636363636363,
-  "offset": {
-    "x": 11.81818181818182,
-    "y": 1.7272727272727337
-  },
-  "logicalSize": {
-    "width": 58,
-    "height": 59
-  },
   "bbox": {
     "x": 10,
-    "y": 23,
+    "y": 26,
     "width": 44,
-    "height": 17
+    "height": 11
   },
-  "colors": 12,
-  "warnings": [],
-  "anchor": "center",
   "pivot": {
     "x": 32,
-    "y": 31.5
-  }
+    "y": 32
+  },
+  "anchor": "center",
+  "source": "agy",
+  "file": "art/raw/hillstream_loach.png"
 }
